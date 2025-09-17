@@ -1,0 +1,66 @@
+// This define is used by uvmkit checks to output the stacktrace before the error message. The stacktrace output works with Questa, VSC and Xcelium. 
+// It can be overriden by users of other simulators such as Aldec Riviera-Pro. For example Riviera-Pro users can use this define:
+//     `define uvmkit_stacktrace $callstack();
+
+`ifndef uvmkit_stacktrace
+  `ifdef VERILATOR
+    `define uvmkit_stacktrace
+  `else
+    `define uvmkit_stacktrace $stacktrace;
+  `endif
+`endif
+
+// Use ifndef here so that we can inject testability to the checks
+`ifndef uvmkit_error_msg
+  `ifdef uvm_error
+    `define uvmkit_error_msg(typ, msg) `uvm_error(typ, msg)
+  `else
+    `define uvmkit_error_msg(typ, msg) $error("[%s] %s", typ, msg);
+  `endif
+`endif
+
+// For internal use only
+`define uvmkit_error_msg_fmt(typ, msg, extra) \
+  `uvmkit_stacktrace \
+  if (extra != "") begin \
+    `uvmkit_error_msg(typ, $sformatf("%s: %s", msg, extra))  \
+  end else begin \
+    `uvmkit_error_msg(typ, msg)  \
+  end
+
+`define uvmkit_check_fail(msg="")  \
+  `uvmkit_error_msg_fmt("uvmkit_check_fail", "called", msg)
+
+`define uvmkit_check_true(exp, msg="") \
+  if ((!(exp)) !== 0) begin \
+    `uvmkit_error_msg_fmt("uvmkit_check_true", $sformatf("Expected this expression '%s' to be true, but got 'b%0b", `"exp`", exp), msg)  \
+  end
+
+`define uvmkit_check_false(exp, msg="") \
+    if ((exp) !== 0) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", exp), msg)  \
+    end
+
+// TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
+// TODO: optionally have decimal, hex or binary output for the components of the expression.
+
+`define uvmkit_check_equals(a, b, msg="") \
+  if ((a) !== (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), ((a)===(b))), msg)  \
+  end
+
+`define uvmkit_check_not_equals(a, b, msg="") \
+  if ((a) === (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), ((a)!==(b))), msg)  \
+  end
+
+
+// TODO:
+// - real 
+//assertEquals(double expected, double actual, double delta)
+//          Asserts that two doubles are equal to within a positive delta.
+// - enum
+// - uvm objects
+// - string
+// - null,  not null
+// - assert same (object are the same)
