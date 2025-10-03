@@ -9,16 +9,16 @@ module uvmkit_check_unit_test;
   //
   // Helper function to test message output
   //
-  function int endswith(string a, string b);
+  function bit endswith(string a, string b);
     // checks if string A ends-with string B
     int len_a, len_b;
     len_a = a.len();
     len_b = b.len();
     if(len_b > len_a)
-      return 0;
+      return 1'b0;
     if(a.substr(len_a - len_b, len_a - 1) == b)
-      return 1;
-    return 0;
+      return 1'b1;
+    return 1'b0;
   endfunction
 
   //===================================
@@ -105,6 +105,11 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(ok)
     `SVTEST_END
 
+    `SVTEST(true_z_test)
+      `uvmkit_check_true(1'bz)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
     `SVTEST(false_test)
       `uvmkit_check_false(0)
       `FAIL_IF(error_called)
@@ -117,17 +122,98 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(error_called)
     `SVTEST_END
 
-//  int a;
-//  logic [7:0] b;
-//  initial begin
-//    a = 1;
-//    `uvmkit_check_equals(a, 1)
-//    `uvmkit_check_equals(a, 2)
-//    `uvmkit_check_equals(b, 1, "This may be due to argument passed to check")
-//    `uvmkit_check_equals(b, 9'bx)
-//    b = 1;
-//    `uvmkit_check_equals(b, 32'bx)
-//  end
+    `SVTEST(false_z_test)
+      `uvmkit_check_false(1'bz)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_basic_test)
+      `uvmkit_check_equals(1, 1)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(0, 0)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(1, 0)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_different_widths)
+      `uvmkit_check_equals(8'h5A, 8'h5A)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(4'b1010, 4'b1010)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(8'hFF, 4'hF)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+
+    `SVTEST(equals_x_values)
+      `uvmkit_check_equals(1'bx, 1'bx)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(8'bx, 8'bx)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(1'bx, 1'b0)
+      `FAIL_UNLESS(error_called)
+      error_called = 0;
+      `uvmkit_check_equals(8'hx5, 8'h05)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_z_values)
+      `uvmkit_check_equals(1'bz, 1'bz)
+      `FAIL_IF(error_called)
+      `uvmkit_check_equals(1'bz, 1'b0)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_with_message)
+      bit ok;
+      `uvmkit_check_equals(1, 0, "Values should be equal")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Values should be equal");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_basic_test)
+      `uvmkit_check_not_equals(1, 0)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(0, 1)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(1, 1)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_different_widths)
+      `uvmkit_check_not_equals(8'hAA, 8'h55)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(8'hFF, 4'hA)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(4'hF, 4'hF)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_x_values)
+      `uvmkit_check_not_equals(1'bx, 1'b0)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(8'hxA, 8'h0A)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(1'bx, 1'bx)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_z_values)
+      `uvmkit_check_not_equals(1'bz, 1'b0)
+      `FAIL_IF(error_called)
+      `uvmkit_check_not_equals(1'bz, 1'bz)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_with_message)
+      bit ok;
+      `uvmkit_check_not_equals(5, 5, "Values should not be equal")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Values should not be equal");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
 
   `SVUNIT_TESTS_END
 
