@@ -215,6 +215,65 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(ok)
     `SVTEST_END
 
+    `SVTEST(null_basic_test)
+      string s;
+      s = null;
+      `uvmkit_check_null(s)
+      `FAIL_IF(error_called)
+      s = "not null";
+      `uvmkit_check_null(s)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(null_with_message)
+      bit ok;
+      string s = "not null";
+      `uvmkit_check_null(s, "String should be null")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "String should be null");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_null_basic_test)
+      string s = "not null";
+      `uvmkit_check_not_null(s)
+      `FAIL_IF(error_called)
+      s = null;
+      `uvmkit_check_not_null(s)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_null_with_message)
+      bit ok;
+      string s = null;
+      `uvmkit_check_not_null(s, "String should not be null")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "String should not be null");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(null_with_class_object)
+      // Test with a class object
+      svunit_testcase obj;
+      obj = null;
+      `uvmkit_check_null(obj)
+      `FAIL_IF(error_called)
+      obj = new("test");
+      `uvmkit_check_null(obj)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_null_with_class_object)
+      // Test with a class object
+      svunit_testcase obj;
+      obj = new("test");
+      `uvmkit_check_not_null(obj)
+      `FAIL_IF(error_called)
+      obj = null;
+      `uvmkit_check_not_null(obj)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
   `SVUNIT_TESTS_END
 
 endmodule

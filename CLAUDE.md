@@ -31,12 +31,10 @@ The library provides these main assertion macros:
 
 ### Running Unit Tests
 ```bash
-cd ..
-. .code_agent/bin/activate
-cd uvmkit_check
-SVUNIT_INSTALL=`pwd`/../svunit/ PATH=$PATH:$SVUNIT_INSTALL/bin buildSVUnit
-python ../code_agent/verilator-cli.py -f .svunit.f --top-module testrunner
+SVUNIT_INSTALL=$PWD/../svunit PATH=$PATH:$PWD/../svunit/bin runSVUnit -c -Wno-WIDTH -o obj_dir
 ```
+
+Note: The buildSVUnit + verilator-cli.py approach mentioned in README.md does not currently work.
 
 ## Development Environment
 

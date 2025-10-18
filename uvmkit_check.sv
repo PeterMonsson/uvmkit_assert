@@ -41,9 +41,6 @@
       `uvmkit_error_msg_fmt("uvmkit_check_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", exp), msg)  \
     end
 
-// TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
-// TODO: optionally have decimal, hex or binary output for the components of the expression.
-
 `define uvmkit_check_equals(a, b, msg="") \
   if ((a) !== (b)) begin  \
     `uvmkit_error_msg_fmt("uvmkit_check_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), ((a)===(b))), msg)  \
@@ -54,13 +51,27 @@
     `uvmkit_error_msg_fmt("uvmkit_check_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), ((a)!==(b))), msg)  \
   end
 
+`define uvmkit_check_null(obj, msg="") \
+  if ((obj) != null) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_null", $sformatf("Expected '%s' to be null, but it is not null", `"obj`"), msg)  \
+  end
+
+`define uvmkit_check_not_null(obj, msg="") \
+  if ((obj) == null) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_not_null", $sformatf("Expected '%s' to not be null, but it is null", `"obj`"), msg)  \
+  end
+
 
 // TODO:
-// - real 
+// - real
 //assertEquals(double expected, double actual, double delta)
 //          Asserts that two doubles are equal to within a positive delta.
 // - enum
 // - uvm objects
 // - string
-// - null,  not null
 // - assert same (object are the same)
+
+// TODOs pertainig to uvmkit_check_equals and uvmkit_check_not_equals 
+// TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
+// TODO: optionally have decimal, hex or binary output for the components of the expression.
+
