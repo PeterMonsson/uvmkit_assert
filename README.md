@@ -14,4 +14,4 @@ How to run unit tests
 Alternative way to run unit tests
 ---------------------------------
 
-    SVUNIT_INSTALL=$PWD/../svunit PATH=$PATH:$PWD/../svunit/bin runSVUnit -c -Wno-WIDTHTRUNC
+    SVUNIT_INSTALL=$PWD/../svunit PATH=$PATH:$PWD/../svunit/bin runSVUnit -c -Wno-WIDTH
