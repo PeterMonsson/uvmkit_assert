@@ -61,6 +61,16 @@
     `uvmkit_error_msg_fmt("uvmkit_check_not_null", $sformatf("Expected '%s' to not be null, but it is null", `"obj`"), msg)  \
   end
 
+`define uvmkit_check_same(a, b, msg="") \
+  if ((a) != (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_same", $sformatf("Expected '%s' and '%s' to be the same object, but they are different", `"a`", `"b`"), msg)  \
+  end
+
+`define uvmkit_check_not_same(a, b, msg="") \
+  if ((a) == (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_not_same", $sformatf("Expected '%s' and '%s' to be different objects, but they are the same", `"a`", `"b`"), msg)  \
+  end
+
 
 // TODO:
 // - real
@@ -69,7 +79,6 @@
 // - enum
 // - uvm objects
 // - string
-// - assert same (object are the same)
 
 // TODOs pertainig to uvmkit_check_equals and uvmkit_check_not_equals 
 // TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
