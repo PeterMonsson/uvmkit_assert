@@ -368,6 +368,175 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(ok)
     `SVTEST_END
 
+    `SVTEST(equals_real_basic_test)
+      real a, b;
+      a = 1.0;
+      b = 1.0;
+      `uvmkit_check_equals_real(a, b, 0.001)
+      `FAIL_IF(error_called)
+      a = 1.0;
+      b = 1.001;
+      `uvmkit_check_equals_real(a, b, 0.002)
+      `FAIL_IF(error_called)
+      a = 1.0;
+      b = 1.5;
+      `uvmkit_check_equals_real(a, b, 0.1)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_real_exact_match)
+      real a, b;
+      a = 3.14159;
+      b = 3.14159;
+      `uvmkit_check_equals_real(a, b, 0.0)
+      `FAIL_IF(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_real_at_boundary)
+      real a, b;
+      // Test at exact boundary - should pass
+      a = 1.0;
+      b = 1.001;
+      `uvmkit_check_equals_real(a, b, 0.001)
+      `FAIL_IF(error_called)
+      // Test just over boundary - should fail
+      error_called = 0;
+      a = 1.0;
+      b = 1.0011;
+      `uvmkit_check_equals_real(a, b, 0.001)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_real_negative_values)
+      real a, b;
+      a = -5.5;
+      b = -5.51;
+      `uvmkit_check_equals_real(a, b, 0.02)
+      `FAIL_IF(error_called)
+      a = -5.5;
+      b = -5.6;
+      `uvmkit_check_equals_real(a, b, 0.05)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_real_opposite_signs)
+      real a, b;
+      a = 1.0;
+      b = -1.0;
+      `uvmkit_check_equals_real(a, b, 3.0)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_equals_real(a, b, 1.0)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_real_with_message)
+      bit ok;
+      real a, b;
+      a = 1.0;
+      b = 2.0;
+      `uvmkit_check_equals_real(a, b, 0.5, "Real values should be close")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Real values should be close");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(equals_real_small_delta)
+      real a, b;
+      a = 0.0001;
+      b = 0.0002;
+      `uvmkit_check_equals_real(a, b, 0.0001)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_equals_real(a, b, 0.00005)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_basic_test)
+      real a, b;
+      a = 1.0;
+      b = 2.0;
+      `uvmkit_check_not_equals_real(a, b, 0.5)
+      `FAIL_IF(error_called)
+      a = 1.0;
+      b = 1.5;
+      `uvmkit_check_not_equals_real(a, b, 0.1)
+      `FAIL_IF(error_called)
+      a = 1.0;
+      b = 1.001;
+      `uvmkit_check_not_equals_real(a, b, 0.002)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_exact_match)
+      real a, b;
+      a = 3.14159;
+      b = 3.14159;
+      `uvmkit_check_not_equals_real(a, b, 0.0)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_at_boundary)
+      real a, b;
+      // Test just over boundary - should pass
+      a = 1.0;
+      b = 1.0011;
+      `uvmkit_check_not_equals_real(a, b, 0.001)
+      `FAIL_IF(error_called)
+      // Test at exact boundary - should fail
+      error_called = 0;
+      a = 1.0;
+      b = 1.001;
+      `uvmkit_check_not_equals_real(a, b, 0.001)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_negative_values)
+      real a, b;
+      a = -5.5;
+      b = -5.6;
+      `uvmkit_check_not_equals_real(a, b, 0.05)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      a = -5.5;
+      b = -5.51;
+      `uvmkit_check_not_equals_real(a, b, 0.02)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_opposite_signs)
+      real a, b;
+      a = 1.0;
+      b = -1.0;
+      `uvmkit_check_not_equals_real(a, b, 1.0)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_not_equals_real(a, b, 3.0)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_with_message)
+      bit ok;
+      real a, b;
+      a = 1.0;
+      b = 1.0;
+      `uvmkit_check_not_equals_real(a, b, 0.5, "Real values should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Real values should be different");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_real_small_delta)
+      real a, b;
+      a = 0.0001;
+      b = 0.0002;
+      `uvmkit_check_not_equals_real(a, b, 0.00005)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_not_equals_real(a, b, 0.0001)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
   `SVUNIT_TESTS_END
 
 endmodule

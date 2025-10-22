@@ -71,11 +71,26 @@
     `uvmkit_error_msg_fmt("uvmkit_check_not_same", $sformatf("Expected '%s' and '%s' to be different objects, but they are the same", `"a`", `"b`"), msg)  \
   end
 
+`define uvmkit_check_equals_real(expected, actual, delta, msg="") \
+  begin \
+    real _abs_diff; \
+    _abs_diff = ((expected) > (actual)) ? ((expected) - (actual)) : ((actual) - (expected)); \
+    if (_abs_diff > (delta)) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_real", $sformatf("Expected '%s' and '%s' to be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", (delta), (expected), (actual), _abs_diff), msg) \
+    end \
+  end
+
+`define uvmkit_check_not_equals_real(expected, actual, delta, msg="") \
+  begin \
+    real _abs_diff; \
+    _abs_diff = ((expected) > (actual)) ? ((expected) - (actual)) : ((actual) - (expected)); \
+    if (_abs_diff <= (delta)) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_real", $sformatf("Expected '%s' and '%s' to not be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", (delta), (expected), (actual), _abs_diff), msg) \
+    end \
+  end
+
 
 // TODO:
-// - real
-//assertEquals(double expected, double actual, double delta)
-//          Asserts that two doubles are equal to within a positive delta.
 // - enum
 // - uvm objects
 // - string
