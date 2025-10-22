@@ -27,8 +27,8 @@ module uvmkit_check_unit_test;
   //===================================
   bit error_called;
   string last_msg;
-  `define uvmkit_error_msg(typ, msg) error_called = 1; last_msg = msg; 
-  `include "uvmkit_check.sv"
+  `define uvmkit_error_msg(typ, msg) error_called = 1; last_msg = msg;
+  `include "../../src/uvmkit_check.sv"
 
   //===================================
   // Build
