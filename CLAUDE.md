@@ -8,7 +8,7 @@ This is a SystemVerilog testing framework called `uvmkit_check` that provides as
 
 ## Architecture
 
-- **Core Library**: `uvmkit_check.sv` - Contains macro definitions for assertions and error handling
+- **Core Library**: `src/uvmkit_check.sv` - Contains macro definitions for assertions and error handling
 - **Unit Tests**: `tests/unit/uvmkit_check_unit_test.sv` - SVUnit-based tests for the assertion macros
 - **Build System**: Uses SVUnit framework with custom Python CLI for Verilator integration
 
