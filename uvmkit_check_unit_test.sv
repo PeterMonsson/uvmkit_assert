@@ -274,6 +274,100 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(error_called)
     `SVTEST_END
 
+    `SVTEST(same_basic_test)
+      // Test with class objects
+      svunit_testcase obj1, obj2;
+      obj1 = new("test1");
+      obj2 = obj1; // Same object
+      `uvmkit_check_same(obj1, obj2)
+      `FAIL_IF(error_called)
+      obj2 = new("test2"); // Different object
+      `uvmkit_check_same(obj1, obj2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(same_with_strings)
+      // Test with string objects
+      string s1, s2;
+      s1 = "hello";
+      s2 = s1; // Same reference
+      `uvmkit_check_same(s1, s2)
+      `FAIL_IF(error_called)
+      s2 = "world"; // Different string
+      `uvmkit_check_same(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(same_with_null)
+      // Test with null objects
+      svunit_testcase obj1, obj2;
+      obj1 = null;
+      obj2 = null;
+      `uvmkit_check_same(obj1, obj2)
+      `FAIL_IF(error_called)
+      obj1 = new("test");
+      `uvmkit_check_same(obj1, obj2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(same_with_message)
+      bit ok;
+      svunit_testcase obj1, obj2;
+      obj1 = new("test1");
+      obj2 = new("test2");
+      `uvmkit_check_same(obj1, obj2, "Objects should be the same")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Objects should be the same");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_same_basic_test)
+      // Test with class objects
+      svunit_testcase obj1, obj2;
+      obj1 = new("test1");
+      obj2 = new("test2"); // Different objects
+      `uvmkit_check_not_same(obj1, obj2)
+      `FAIL_IF(error_called)
+      obj2 = obj1; // Same object
+      `uvmkit_check_not_same(obj1, obj2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_same_with_strings)
+      // Test with string objects
+      string s1, s2;
+      s1 = "hello";
+      s2 = "world"; // Different strings
+      `uvmkit_check_not_same(s1, s2)
+      `FAIL_IF(error_called)
+      s2 = s1; // Same reference
+      `uvmkit_check_not_same(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_same_with_null)
+      // Test with null and non-null objects
+      svunit_testcase obj1, obj2;
+      obj1 = new("test");
+      obj2 = null;
+      `uvmkit_check_not_same(obj1, obj2)
+      `FAIL_IF(error_called)
+      obj1 = null;
+      `uvmkit_check_not_same(obj1, obj2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_same_with_message)
+      bit ok;
+      svunit_testcase obj1, obj2;
+      obj1 = new("test");
+      obj2 = obj1;
+      `uvmkit_check_not_same(obj1, obj2, "Objects should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Objects should be different");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
   `SVUNIT_TESTS_END
 
 endmodule
