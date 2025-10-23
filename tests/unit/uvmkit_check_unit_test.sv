@@ -605,6 +605,103 @@ module uvmkit_check_unit_test;
       `uvmkit_check_not_equals_enum(color_e, c1, c2, "Colors should be different")
       `FAIL_UNLESS(error_called)
       ok = endswith(last_msg, "Colors should be different");
+    `SVTEST_END
+    
+    `SVTEST(equals_string_basic_test)
+      string s1, s2;
+      s1 = "hello";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "world";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_empty)
+      string s1, s2;
+      s1 = "";
+      s2 = "";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "";
+      s2 = "not empty";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_with_spaces)
+      string s1, s2;
+      s1 = "hello world";
+      s2 = "hello world";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "hello world";
+      s2 = "hello  world";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_case_sensitive)
+      string s1, s2;
+      s1 = "Hello";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_with_message)
+      bit ok;
+      string s1, s2;
+      s1 = "expected";
+      s2 = "actual";
+      `uvmkit_check_equals_string(s1, s2, "Strings should match")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Strings should match");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_basic_test)
+      string s1, s2;
+      s1 = "hello";
+      s2 = "world";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "same";
+      s2 = "same";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_empty)
+      string s1, s2;
+      s1 = "";
+      s2 = "not empty";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "";
+      s2 = "";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_case_sensitive)
+      string s1, s2;
+      s1 = "Hello";
+      s2 = "hello";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_with_message)
+      bit ok;
+      string s1, s2;
+      s1 = "same";
+      s2 = "same";
+      `uvmkit_check_not_equals_string(s1, s2, "Strings should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Strings should be different");
       `FAIL_UNLESS(ok)
     `SVTEST_END
 
