@@ -4,7 +4,7 @@ How to use
 How to run unit tests
 ---------------------
 
-    SVUNIT_INSTALL=$PWD/../svunit PATH=$PATH:$PWD/../svunit/bin runSVUnit -c -Wno-WIDTH -o obj_dir
+    SVUNIT_INSTALL=$PWD/../svunit PATH=$PATH:$PWD/../svunit/bin runSVUnit -c -Wno-WIDTH -o obj_dir -c_arg "-I../src"
 
 
 Aternaltive way to run unit tests
