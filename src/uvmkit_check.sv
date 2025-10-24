@@ -112,11 +112,21 @@
   end
 
 
+// String-specific comparison macros (work with all simulators including Verilator)
+`define uvmkit_check_equals_string(a, b, msg="") \
+  if ((a) !== (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", (a), (b)), msg)  \
+  end
+
+`define uvmkit_check_not_equals_string(a, b, msg="") \
+  if ((a) === (b)) begin  \
+    `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", (a)), msg)  \
+  end
+
 // TODO:
 // - uvm objects
-// - string
 
-// TODOs pertainig to uvmkit_check_equals and uvmkit_check_not_equals 
+// TODOs pertaining to uvmkit_check_equals and uvmkit_check_not_equals
 // TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
 // TODO: optionally have decimal, hex or binary output for the components of the expression.
 
