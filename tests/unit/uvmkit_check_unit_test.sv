@@ -605,8 +605,9 @@ module uvmkit_check_unit_test;
       `uvmkit_check_not_equals_enum(color_e, c1, c2, "Colors should be different")
       `FAIL_UNLESS(error_called)
       ok = endswith(last_msg, "Colors should be different");
+      `FAIL_UNLESS(ok)
     `SVTEST_END
-    
+
     `SVTEST(equals_string_basic_test)
       string s1, s2;
       s1 = "hello";
