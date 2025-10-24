@@ -31,6 +31,11 @@ module uvmkit_check_unit_test;
   `include "uvmkit_check.sv"
 
   //===================================
+  // Test enum type for enum comparisons
+  //===================================
+  typedef enum {RED, GREEN, BLUE, YELLOW} color_e;
+
+  //===================================
   // Build
   //===================================
   function void build();
@@ -535,6 +540,72 @@ module uvmkit_check_unit_test;
       error_called = 0;
       `uvmkit_check_not_equals_real(a, b, 0.0001)
       `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_basic_test)
+      color_e c1, c2;
+      c1 = RED;
+      c2 = RED;
+      `uvmkit_check_equals_enum(color_e, c1, c2)
+      `FAIL_IF(error_called)
+      c1 = GREEN;
+      c2 = BLUE;
+      `uvmkit_check_equals_enum(color_e, c1, c2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_with_constants)
+      color_e c1;
+      c1 = YELLOW;
+      `uvmkit_check_equals_enum(color_e, c1, YELLOW)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_equals_enum(color_e, c1, RED)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_with_message)
+      bit ok;
+      color_e c1, c2;
+      c1 = RED;
+      c2 = GREEN;
+      `uvmkit_check_equals_enum(color_e, c1, c2, "Colors should match")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Colors should match");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_basic_test)
+      color_e c1, c2;
+      c1 = RED;
+      c2 = GREEN;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2)
+      `FAIL_IF(error_called)
+      c1 = BLUE;
+      c2 = BLUE;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_with_constants)
+      color_e c1;
+      c1 = YELLOW;
+      `uvmkit_check_not_equals_enum(color_e, c1, RED)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_not_equals_enum(color_e, c1, YELLOW)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_with_message)
+      bit ok;
+      color_e c1, c2;
+      c1 = GREEN;
+      c2 = GREEN;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2, "Colors should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Colors should be different");
+      `FAIL_UNLESS(ok)
     `SVTEST_END
 
   `SVUNIT_TESTS_END

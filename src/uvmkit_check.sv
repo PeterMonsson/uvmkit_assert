@@ -89,9 +89,30 @@
     end \
   end
 
+`define uvmkit_check_equals_enum(enum_t, expected, actual, msg="") \
+  begin \
+    enum_t _expected; \
+    enum_t _actual; \
+    _expected = expected; \
+    _actual = actual; \
+    if (_expected !== _actual) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_enum", $sformatf("Expected '%s' to equal '%s', but %s !== %s", `"expected`", `"actual`", _expected.name(), _actual.name()), msg) \
+    end \
+  end
+
+`define uvmkit_check_not_equals_enum(enum_t, expected, actual, msg="") \
+  begin \
+    enum_t _expected; \
+    enum_t _actual; \
+    _expected = expected; \
+    _actual = actual; \
+    if (_expected === _actual) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_enum", $sformatf("Expected '%s' to not equal '%s', but both are %s", `"expected`", `"actual`", _expected.name()), msg) \
+    end \
+  end
+
 
 // TODO:
-// - enum
 // - uvm objects
 // - string
 
