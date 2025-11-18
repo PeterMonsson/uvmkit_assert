@@ -32,14 +32,22 @@
   `uvmkit_error_msg_fmt("uvmkit_check_fail", "called", msg)
 
 `define uvmkit_check_true(exp, msg="") \
-  if ((!(exp)) !== 0) begin \
-    `uvmkit_error_msg_fmt("uvmkit_check_true", $sformatf("Expected this expression '%s' to be true, but got 'b%0b", `"exp`", exp), msg)  \
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = |(exp); \
+    if (_exp_result !== 1'b1) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_true", $sformatf("Expected this expression '%s' to be true, but got 'b%0b", `"exp`", _exp_result), msg) \
+    end \
   end
 
 `define uvmkit_check_false(exp, msg="") \
-    if ((exp) !== 0) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", exp), msg)  \
-    end
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = |(exp); \
+    if (_exp_result !== 1'b0) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", _exp_result), msg) \
+    end \
+  end
 
 `define uvmkit_check_equals(a, b, msg="") \
   if ((a) !== (b)) begin  \

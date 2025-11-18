@@ -122,6 +122,8 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(error_called)
     `SVTEST_END
 
+    // 2-state simulators convert x and z to 0, making these tests invalid
+    `ifndef VERILATOR
     `SVTEST(false_x_test_1)
       `uvmkit_check_false(1'bx)
       `FAIL_UNLESS(error_called)
@@ -131,6 +133,7 @@ module uvmkit_check_unit_test;
       `uvmkit_check_false(1'bz)
       `FAIL_UNLESS(error_called)
     `SVTEST_END
+    `endif
 
     `SVTEST(equals_basic_test)
       `uvmkit_check_equals(1, 1)
