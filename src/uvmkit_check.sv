@@ -50,13 +50,21 @@
   end
 
 `define uvmkit_check_equals(a, b, msg="") \
-  if ((a) !== (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), ((a)===(b))), msg)  \
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = (a) === (b); \
+    if (_exp_result !== 1'b1) begin  \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), _exp_result), msg)  \
+    end \
   end
 
 `define uvmkit_check_not_equals(a, b, msg="") \
-  if ((a) === (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), ((a)!==(b))), msg)  \
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = (a) !== (b); \
+    if (_exp_result !== 1'b1) begin  \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), _exp_result), msg)  \
+    end \
   end
 
 `define uvmkit_check_null(obj, msg="") \
@@ -81,19 +89,31 @@
 
 `define uvmkit_check_equals_real(expected, actual, delta, msg="") \
   begin \
+    real _expected_val; \
+    real _actual_val; \
+    real _delta_val; \
     real _abs_diff; \
-    _abs_diff = ((expected) > (actual)) ? ((expected) - (actual)) : ((actual) - (expected)); \
-    if (_abs_diff > (delta)) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_real", $sformatf("Expected '%s' and '%s' to be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", (delta), (expected), (actual), _abs_diff), msg) \
+    _expected_val = (expected); \
+    _actual_val = (actual); \
+    _delta_val = (delta); \
+    _abs_diff = (_expected_val > _actual_val) ? (_expected_val - _actual_val) : (_actual_val - _expected_val); \
+    if (_abs_diff > _delta_val) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_real", $sformatf("Expected '%s' and '%s' to be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
     end \
   end
 
 `define uvmkit_check_not_equals_real(expected, actual, delta, msg="") \
   begin \
+    real _expected_val; \
+    real _actual_val; \
+    real _delta_val; \
     real _abs_diff; \
-    _abs_diff = ((expected) > (actual)) ? ((expected) - (actual)) : ((actual) - (expected)); \
-    if (_abs_diff <= (delta)) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_real", $sformatf("Expected '%s' and '%s' to not be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", (delta), (expected), (actual), _abs_diff), msg) \
+    _expected_val = (expected); \
+    _actual_val = (actual); \
+    _delta_val = (delta); \
+    _abs_diff = (_expected_val > _actual_val) ? (_expected_val - _actual_val) : (_actual_val - _expected_val); \
+    if (_abs_diff <= _delta_val) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_real", $sformatf("Expected '%s' and '%s' to not be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
     end \
   end
 
@@ -122,13 +142,21 @@
 
 // String-specific comparison macros (work with all simulators including Verilator)
 `define uvmkit_check_equals_string(a, b, msg="") \
-  if ((a) !== (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", (a), (b)), msg)  \
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = (a) === (b); \
+    if (_exp_result !== 1'b1) begin  \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", (a), (b)), msg)  \
+    end \
   end
 
 `define uvmkit_check_not_equals_string(a, b, msg="") \
-  if ((a) === (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", (a)), msg)  \
+  begin \
+    automatic logic _exp_result; \
+    _exp_result = (a) !== (b); \
+    if (_exp_result !== 1'b1) begin  \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", (a)), msg)  \
+    end \
   end
 
 // TODO:
