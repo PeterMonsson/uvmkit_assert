@@ -1,8 +1,6 @@
 // Example demonstrating all uvmkit_check macros with passing cases
 // This example shows successful assertions for each macro type
 
-`include "../src/uvmkit_check.sv"
-
 module tb;
 
   // Example class for object checks
