@@ -143,19 +143,27 @@
 // String-specific comparison macros (work with all simulators including Verilator)
 `define uvmkit_check_equals_string(a, b, msg="") \
   begin \
+    string _a_str; \
+    string _b_str; \
     automatic logic _exp_result; \
-    _exp_result = (a) === (b); \
+    _a_str = (a); \
+    _b_str = (b); \
+    _exp_result = _a_str === _b_str; \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", (a), (b)), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", _a_str, _b_str), msg)  \
     end \
   end
 
 `define uvmkit_check_not_equals_string(a, b, msg="") \
   begin \
+    string _a_str; \
+    string _b_str; \
     automatic logic _exp_result; \
-    _exp_result = (a) !== (b); \
+    _a_str = (a); \
+    _b_str = (b); \
+    _exp_result = _a_str !== _b_str; \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", (a)), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", _a_str), msg)  \
     end \
   end
 
