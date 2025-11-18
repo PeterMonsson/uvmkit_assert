@@ -89,8 +89,6 @@
     end \
   end
 
-<<<<<<< Updated upstream
-=======
 `define uvmkit_check_equals_enum(enum_t, expected, actual, msg="") \
   begin \
     enum_t _expected; \
@@ -140,7 +138,6 @@
       `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", _a_str), msg)  \
     end \
   end
->>>>>>> Stashed changes
 
 // TODO:
 // - enum
