@@ -1,7 +1,50 @@
-// This define is used by uvmkit checks to output the stacktrace before the error message. The stacktrace output works with Questa, VSC and Xcelium. 
-// It can be overriden by users of other simulators such as Aldec Riviera-Pro. For example Riviera-Pro users can use this define:
-//     `define uvmkit_stacktrace $callstack();
+//------------------------------------------------------------------------------
+// Title: uvmkit_check - SystemVerilog Assertion Macros
+//------------------------------------------------------------------------------
+// File: uvmkit_check.sv
+//
+// A comprehensive set of assertion macros for SystemVerilog verification.
+// Inspired by JUnit Assert, these macros provide a familiar and powerful way
+// to validate test conditions in both UVM and non-UVM environments.
+//
+// Only failed assertions produce output. Successful assertions pass silently,
+// keeping simulation logs clean and focused on failures.
+//
+// All macros can be used directly in testbenches and verification components
+// across multiple simulators including Verilator, Questa, VSC, and Xcelium.
+//
+// Example Usage:
+// | `uvmkit_check_true(enable_signal, "Enable must be high")
+// | `uvmkit_check_equals(expected_data, actual_data, "Data mismatch")
+// | `uvmkit_check_not_null(obj, "Object cannot be null")
+//
+// Simulator Compatibility:
+// The library automatically adapts to the target simulator using conditional
+// compilation. Stacktrace and error reporting mechanisms are selected based
+// on available simulator features.
+//------------------------------------------------------------------------------
 
+//------------------------------------------------------------------------------
+// Group: Configuration
+//------------------------------------------------------------------------------
+// These macros can be overridden to customize error reporting and stacktrace
+// behavior for different simulators or testing frameworks.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_stacktrace
+//
+// Outputs a stacktrace before error messages to help locate the source of
+// assertion failures. This macro is automatically configured for different
+// simulators:
+//
+// - Questa, VSC, Xcelium: Uses $stacktrace
+// - Verilator: No stacktrace (not supported)
+// - Other simulators: Can override with custom implementation
+//
+// Override Example:
+// | // For Aldec Riviera-Pro
+// | `define uvmkit_stacktrace $callstack();
+//
 `ifndef uvmkit_stacktrace
   `ifdef VERILATOR
     `define uvmkit_stacktrace
@@ -10,7 +53,23 @@
   `endif
 `endif
 
-// Use ifndef here so that we can inject testability to the checks
+//------------------------------------------------------------------------------
+// Macro: uvmkit_error_msg
+//
+// Reports error messages to the simulation environment. This macro
+// automatically selects between UVM error reporting and SystemVerilog $error
+// based on whether UVM is available.
+//
+// - UVM environments: Uses `uvm_error for integration with UVM reporting
+// - Non-UVM: Uses $error with formatted output
+//
+// Parameters:
+//   typ - Error type identifier (string)
+//   msg - Error message content (string)
+//
+// This macro can be overridden for testing purposes to inject custom error
+// handling or capture error messages for validation.
+//
 `ifndef uvmkit_error_msg
   `ifdef uvm_error
     `define uvmkit_error_msg(typ, msg) `uvm_error(typ, msg)
@@ -19,7 +78,17 @@
   `endif
 `endif
 
-// For internal use only
+//------------------------------------------------------------------------------
+// Macro: uvmkit_error_msg_fmt (Internal Use Only)
+//
+// Internal formatting macro that combines stacktrace output with error
+// messages and optional additional context. Not intended for direct use.
+//
+// Parameters:
+//   typ   - Error type identifier
+//   msg   - Base error message
+//   extra - Optional additional message to append
+//
 `define uvmkit_error_msg_fmt(typ, msg, extra) \
   `uvmkit_stacktrace \
   if (extra != "") begin \
@@ -28,9 +97,52 @@
     `uvmkit_error_msg(typ, msg)  \
   end
 
+//------------------------------------------------------------------------------
+// Group: Failure
+//------------------------------------------------------------------------------
+// Unconditional test failure macro.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_fail
+//
+// Forces a test failure with an optional message. Use this when a condition
+// indicates the test should not continue or when a code path that should be
+// unreachable is executed.
+//
+// Parameters:
+//   msg - Optional message providing context for the failure (default: "")
+//
+// Example:
+// | case (opcode)
+// |   ADD: process_add();
+// |   SUB: process_sub();
+// |   default: `uvmkit_check_fail("Invalid opcode")
+// | endcase
+//
 `define uvmkit_check_fail(msg="")  \
   `uvmkit_error_msg_fmt("uvmkit_check_fail", "called", msg)
 
+//------------------------------------------------------------------------------
+// Group: Boolean Assertions
+//------------------------------------------------------------------------------
+// Assertions for validating boolean expressions and conditions.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_true
+//
+// Asserts that the given expression evaluates to true (non-zero).
+// The expression is reduced using bitwise OR to handle multi-bit values.
+// Fails if the expression evaluates to false, X, or Z.
+//
+// Parameters:
+//   exp - Expression to evaluate (any integral type)
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_true(data_valid, "Data valid signal must be high")
+// | `uvmkit_check_true(count > 0, "Count must be positive")
+// | `uvmkit_check_true(status[0], "LSB of status must be set")
+//
 `define uvmkit_check_true(exp, msg="") \
   begin \
     automatic logic _exp_result; \
@@ -40,6 +152,22 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_false
+//
+// Asserts that the given expression evaluates to false (zero).
+// The expression is reduced using bitwise OR to handle multi-bit values.
+// Fails if the expression evaluates to true, X, or Z.
+//
+// Parameters:
+//   exp - Expression to evaluate (any integral type)
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_false(error_flag, "No errors should be flagged")
+// | `uvmkit_check_false(count == 0, "Count should not be zero")
+// | `uvmkit_check_false(busy, "Module should not be busy")
+//
 `define uvmkit_check_false(exp, msg="") \
   begin \
     automatic logic _exp_result; \
@@ -49,6 +177,29 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Group: Equality Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing values for equality and inequality.
+// Uses case equality (===, !==) to properly handle X and Z values.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_equals
+//
+// Asserts that two values are equal using case equality (===).
+// This checks for exact equality including X and Z states.
+// Fails if the values differ in any bit position.
+//
+// Parameters:
+//   a   - First value to compare (any integral type)
+//   b   - Second value to compare (any integral type)
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_equals(expected_data, actual_data, "Data mismatch")
+// | `uvmkit_check_equals(state, IDLE, "State should be IDLE")
+// | `uvmkit_check_equals(addr[7:0], 8'hA5, "Address lower byte incorrect")
+//
 `define uvmkit_check_equals(a, b, msg="") \
   begin \
     automatic logic _exp_result; \
@@ -58,6 +209,23 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_equals
+//
+// Asserts that two values are not equal using case inequality (!==).
+// This checks that values differ in at least one bit position.
+// Fails if the values are exactly equal including X and Z states.
+//
+// Parameters:
+//   a   - First value to compare (any integral type)
+//   b   - Second value to compare (any integral type)
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_equals(new_val, old_val, "Value should have changed")
+// | `uvmkit_check_not_equals(id_a, id_b, "IDs must be unique")
+// | `uvmkit_check_not_equals(status, ERROR, "Status should not be ERROR")
+//
 `define uvmkit_check_not_equals(a, b, msg="") \
   begin \
     automatic logic _exp_result; \
@@ -67,26 +235,125 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Group: Null Assertions
+//------------------------------------------------------------------------------
+// Assertions for validating object handle null states.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_null
+//
+// Asserts that an object handle is null.
+// Fails if the handle points to a valid object.
+//
+// Parameters:
+//   obj - Object handle to check
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_null(optional_config, "Config should not be set")
+// | `uvmkit_check_null(deleted_obj, "Object should have been deleted")
+//
 `define uvmkit_check_null(obj, msg="") \
   if ((obj) != null) begin  \
     `uvmkit_error_msg_fmt("uvmkit_check_null", $sformatf("Expected '%s' to be null, but it is not null", `"obj`"), msg)  \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_null
+//
+// Asserts that an object handle is not null.
+// Fails if the handle is null, indicating that an expected object was not
+// created or has been invalidated.
+//
+// Parameters:
+//   obj - Object handle to check
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_null(driver, "Driver must be created")
+// | `uvmkit_check_not_null(cfg, "Configuration object required")
+// | `uvmkit_check_not_null(get_object(), "Factory must return valid object")
+//
 `define uvmkit_check_not_null(obj, msg="") \
   if ((obj) == null) begin  \
     `uvmkit_error_msg_fmt("uvmkit_check_not_null", $sformatf("Expected '%s' to not be null, but it is null", `"obj`"), msg)  \
   end
 
+//------------------------------------------------------------------------------
+// Group: Identity Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing object identity (handle equality).
+// These check if two handles refer to the same object instance, not whether
+// their contents are equal.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_same
+//
+// Asserts that two object handles refer to the same object instance.
+// This performs handle comparison, not content comparison.
+// Fails if the handles point to different objects.
+//
+// Parameters:
+//   a   - First object handle
+//   b   - Second object handle
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_same(cached_obj, retrieved_obj, "Should retrieve cached instance")
+// | `uvmkit_check_same(singleton_a, singleton_b, "Singleton pattern violated")
+//
 `define uvmkit_check_same(a, b, msg="") \
   if ((a) != (b)) begin  \
     `uvmkit_error_msg_fmt("uvmkit_check_same", $sformatf("Expected '%s' and '%s' to be the same object, but they are different", `"a`", `"b`"), msg)  \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_same
+//
+// Asserts that two object handles refer to different object instances.
+// This performs handle comparison, not content comparison.
+// Fails if both handles point to the same object.
+//
+// Parameters:
+//   a   - First object handle
+//   b   - Second object handle
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_same(obj_a, obj_b, "Objects should be independent copies")
+// | `uvmkit_check_not_same(cloned, original, "Clone must be a new instance")
+//
 `define uvmkit_check_not_same(a, b, msg="") \
   if ((a) == (b)) begin  \
     `uvmkit_error_msg_fmt("uvmkit_check_not_same", $sformatf("Expected '%s' and '%s' to be different objects, but they are the same", `"a`", `"b`"), msg)  \
   end
 
+//------------------------------------------------------------------------------
+// Group: Real Number Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing real (floating-point) values with tolerance.
+// Due to floating-point precision limitations, exact equality is rarely
+// appropriate. These macros compare values within a specified delta.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_equals_real
+//
+// Asserts that two real values are equal within a specified tolerance.
+// The assertion passes if the absolute difference between the values
+// is less than or equal to delta.
+//
+// Parameters:
+//   expected - Expected real value
+//   actual   - Actual real value to compare
+//   delta    - Maximum allowed absolute difference (tolerance)
+//   msg      - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_equals_real(3.14159, pi_approx, 0.0001, "Pi approximation")
+// | `uvmkit_check_equals_real(expected_voltage, measured, 0.05, "Voltage within 50mV")
+// | `uvmkit_check_equals_real(1.0, result, 1e-6, "Result should be close to 1.0")
+//
 `define uvmkit_check_equals_real(expected, actual, delta, msg="") \
   begin \
     real _expected_val; \
@@ -102,6 +369,23 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_equals_real
+//
+// Asserts that two real values are not equal within a specified tolerance.
+// The assertion passes if the absolute difference between the values
+// is greater than delta.
+//
+// Parameters:
+//   expected - Expected real value
+//   actual   - Actual real value to compare
+//   delta    - Minimum required absolute difference
+//   msg      - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_equals_real(0.0, signal_level, 0.1, "Signal should be non-zero")
+// | `uvmkit_check_not_equals_real(old_temp, new_temp, 1.0, "Temperature should change")
+//
 `define uvmkit_check_not_equals_real(expected, actual, delta, msg="") \
   begin \
     real _expected_val; \
@@ -117,6 +401,30 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Group: Enum Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing enumerated type values.
+// These macros provide clear error messages using enum names.
+
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_equals_enum
+//
+// Asserts that two enum values are equal.
+// Error messages include the enum names for easy debugging.
+//
+// Parameters:
+//   enum_t   - The enumerated type
+//   expected - Expected enum value
+//   actual   - Actual enum value to compare
+//   msg      - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | typedef enum {IDLE, ACTIVE, ERROR} state_t;
+// | state_t current_state;
+// | `uvmkit_check_equals_enum(state_t, IDLE, current_state, "Should be in IDLE")
+// | `uvmkit_check_equals_enum(opcode_t, ADD, decoded_op, "Opcode mismatch")
+//
 `define uvmkit_check_equals_enum(enum_t, expected, actual, msg="") \
   begin \
     enum_t _expected; \
@@ -128,6 +436,22 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_equals_enum
+//
+// Asserts that two enum values are not equal.
+// Error messages include the enum names for easy debugging.
+//
+// Parameters:
+//   enum_t   - The enumerated type
+//   expected - Expected enum value
+//   actual   - Actual enum value to compare
+//   msg      - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_equals_enum(state_t, ERROR, current_state, "Should not be ERROR")
+// | `uvmkit_check_not_equals_enum(priority_t, old_prio, new_prio, "Priority should change")
+//
 `define uvmkit_check_not_equals_enum(enum_t, expected, actual, msg="") \
   begin \
     enum_t _expected; \
@@ -139,8 +463,29 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Group: String Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing string values.
+// These macros work with all simulators including Verilator.
 
-// String-specific comparison macros (work with all simulators including Verilator)
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_equals_string
+//
+// Asserts that two strings are equal.
+// The comparison is case-sensitive and checks for exact match.
+// Error messages show both expected and actual strings for easy debugging.
+//
+// Parameters:
+//   a   - First string to compare
+//   b   - Second string to compare
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_equals_string("IDLE", state_name, "State name mismatch")
+// | `uvmkit_check_equals_string(expected_msg, received_msg, "Message content wrong")
+// | `uvmkit_check_equals_string(get_name(), "my_component", "Name mismatch")
+//
 `define uvmkit_check_equals_string(a, b, msg="") \
   begin \
     string _a_str; \
@@ -154,6 +499,22 @@
     end \
   end
 
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_equals_string
+//
+// Asserts that two strings are not equal.
+// The comparison is case-sensitive.
+// Fails if both strings are identical.
+//
+// Parameters:
+//   a   - First string to compare
+//   b   - Second string to compare
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | `uvmkit_check_not_equals_string(prev_name, new_name, "Name should have changed")
+// | `uvmkit_check_not_equals_string("", description, "Description cannot be empty")
+//
 `define uvmkit_check_not_equals_string(a, b, msg="") \
   begin \
     string _a_str; \
@@ -167,19 +528,37 @@
     end \
   end
 
-//===================================
-// UVM Object Comparison Macros
-//===================================
-// These macros are only available when UVM is defined by including uvm_macros.svh.
-// This allows uvmkit_check to be used in environments without UVM.
+//------------------------------------------------------------------------------
+// Group: UVM Object Assertions
+//------------------------------------------------------------------------------
+// Assertions for comparing UVM objects using their compare() method.
+// These macros are only available when UVM is defined (by including uvm_macros.svh).
+// This conditional compilation allows uvmkit_check to be used in non-UVM environments.
 
 `ifdef uvm_error
 
-// uvmkit_check_equals_uvm - Checks if two UVM objects are equal using compare()
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_equals_uvm
+//
+// Asserts that two UVM objects are equal using their compare() method.
+// This performs a deep comparison of object contents based on the
+// comparison policy defined by the object's compare() implementation.
+//
+// The macro automatically handles null checking and provides detailed
+// error messages including type information when comparisons fail.
+//
 // Parameters:
-//   a   - First uvm_object to compare
-//   b   - Second uvm_object to compare
-//   msg - Optional message to append to error output
+//   a   - First uvm_object to compare (must not be null)
+//   b   - Second uvm_object to compare (must not be null)
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | my_transaction expected_txn, actual_txn;
+// | `uvmkit_check_equals_uvm(expected_txn, actual_txn, "Transaction mismatch")
+// |
+// | uvm_reg expected_reg, actual_reg;
+// | `uvmkit_check_equals_uvm(expected_reg, actual_reg, "Register config differs")
+//
 `define uvmkit_check_equals_uvm(a, b, msg="") \
   begin \
     automatic uvm_object _a_obj = a; \
@@ -195,11 +574,28 @@
     end \
   end
 
-// uvmkit_check_not_equals_uvm - Checks if two UVM objects are not equal using compare()
+//------------------------------------------------------------------------------
+// Macro: uvmkit_check_not_equals_uvm
+//
+// Asserts that two UVM objects are not equal using their compare() method.
+// This performs a deep comparison of object contents based on the
+// comparison policy defined by the object's compare() implementation.
+//
+// If both objects are null, the assertion fails (null objects are considered equal).
+// If only one object is null, the assertion passes (they are different).
+//
 // Parameters:
 //   a   - First uvm_object to compare
 //   b   - Second uvm_object to compare
-//   msg - Optional message to append to error output
+//   msg - Optional message providing context for the assertion (default: "")
+//
+// Example:
+// | my_transaction prev_txn, new_txn;
+// | `uvmkit_check_not_equals_uvm(prev_txn, new_txn, "Transactions should differ")
+// |
+// | uvm_sequence_item item_a, item_b;
+// | `uvmkit_check_not_equals_uvm(item_a, item_b, "Items must be unique")
+//
 `define uvmkit_check_not_equals_uvm(a, b, msg="") \
   begin \
     automatic uvm_object _a_obj = a; \
@@ -221,7 +617,12 @@
 
 `endif // uvm_error
 
-// TODOs pertaining to uvmkit_check_equals and uvmkit_check_not_equals
-// TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
-// TODO: optionally have decimal, hex or binary output for the components of the expression.
+//------------------------------------------------------------------------------
+// Notes and Future Enhancements
+//------------------------------------------------------------------------------
+// TODOs pertaining to uvmkit_check_equals and uvmkit_check_not_equals:
+// - If both inputs are X but their sizes differ, they are not equal. This is
+//   correct, but hard to debug. Consider adding size information to error messages.
+// - Consider adding format options (decimal, hex, binary) for expression output.
+//------------------------------------------------------------------------------
 
