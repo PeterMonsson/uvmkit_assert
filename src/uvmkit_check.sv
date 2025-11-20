@@ -11,7 +11,7 @@
 // keeping simulation logs clean and focused on failures.
 //
 // All macros can be used directly in testbenches and verification components
-// across multiple simulators including Verilator, Questa, VSC, and Xcelium.
+// across multiple simulators including Verilator, Questa, VCS, and Xcelium.
 //
 // Example Usage:
 // | `uvmkit_check_true(enable_signal, "Enable must be high")
@@ -37,7 +37,7 @@
 // assertion failures. This macro is automatically configured for different
 // simulators:
 //
-// - Questa, VSC, Xcelium: Uses $stacktrace
+// - Questa, VCS, Xcelium: Uses $stacktrace
 // - Verilator: No stacktrace (not supported)
 // - Other simulators: Can override with custom implementation
 //

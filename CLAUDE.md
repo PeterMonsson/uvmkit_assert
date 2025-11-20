@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Design Pattern**: Uses `ifndef` guards to allow external overrides for testing and simulator customization.
 
-#### 2. Assertion Groups (`src/uvmkit_check.sv` lines 100-627)
+#### 2. Assertion Groups (`src/uvmkit_check.sv` lines 100-628)
 
 Organized by functionality (mirroring JUnit organization):
 
@@ -70,7 +70,7 @@ The library uses preprocessor directives to adapt to different environments:
 
 | Simulator | Implementation | Status |
 |-----------|----------------|--------|
-| Questa/VSC/Xcelium | `$stacktrace` | Built-in |
+| Questa/VCS/Xcelium | `$stacktrace` | Built-in |
 | Verilator | Empty macro | No stacktrace support |
 | Riviera-Pro | User override | Requires `define uvmkit_stacktrace $callstack()` |
 

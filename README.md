@@ -8,7 +8,7 @@ uvmkit_check provides a familiar and powerful way to validate test conditions in
 
 - **JUnit-Inspired API** - Familiar assertion methods for developers coming from software testing
 - **Universal Compatibility** - Works with and without UVM
-- **Multi-Simulator Support** - Verilator, Questa, VSC (Verilab Simvision), and Xcelium
+- **Multi-Simulator Support** - Verilator, Questa, VCS, and Xcelium
 - **Comprehensive Assertions** - Boolean, equality, null checks, identity, real numbers, enums, strings, and UVM objects
 - **Clean Output** - Only failures are reported; successful assertions pass silently
 - **Detailed Error Messages** - Clear, actionable feedback when assertions fail
@@ -207,7 +207,7 @@ obj_c = new();  // Different object
 | Simulator | Stacktrace | Method |
 |-----------|------------|--------|
 | Questa    | ✅ Yes | `$stacktrace` |
-| VSC       | ✅ Yes | `$stacktrace` |
+| VCS       | ✅ Yes | `$stacktrace` |
 | Xcelium   | ✅ Yes | `$stacktrace` |
 | Verilator | ❌ No  | Not supported |
 | Riviera-Pro | ⚙️ Custom | Override `uvmkit_stacktrace` macro |
