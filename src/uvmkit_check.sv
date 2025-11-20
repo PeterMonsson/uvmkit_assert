@@ -12,7 +12,7 @@
 
 // Use ifndef here so that we can inject testability to the checks
 `ifndef uvmkit_error_msg
-  `ifdef UVMKIT_HAS_UVM
+  `ifdef uvm_error
     `define uvmkit_error_msg(typ, msg) `uvm_error(typ, msg)
   `else
     `define uvmkit_error_msg(typ, msg) $error("[%s] %s", typ, msg);
