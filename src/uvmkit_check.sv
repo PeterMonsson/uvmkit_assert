@@ -167,8 +167,59 @@
     end \
   end
 
-// TODO:
-// - uvm objects
+//===================================
+// UVM Object Comparison Macros
+//===================================
+// These macros are only available when UVM is defined by including uvm_macros.svh.
+// This allows uvmkit_check to be used in environments without UVM.
+
+`ifdef uvm_error
+
+// uvmkit_check_equals_uvm - Checks if two UVM objects are equal using compare()
+// Parameters:
+//   a   - First uvm_object to compare
+//   b   - Second uvm_object to compare
+//   msg - Optional message to append to error output
+`define uvmkit_check_equals_uvm(a, b, msg="") \
+  begin \
+    automatic uvm_object _a_obj = a; \
+    automatic uvm_object _b_obj = b; \
+    bit _compare_result; \
+    if (_a_obj == null || _b_obj == null) begin \
+      `uvmkit_error_msg_fmt("uvmkit_check_equals_uvm", "Cannot compare null objects", msg) \
+    end else begin \
+      _compare_result = _a_obj.compare(_b_obj); \
+      if (!_compare_result) begin \
+        `uvmkit_error_msg_fmt("uvmkit_check_equals_uvm", $sformatf("UVM objects do not match:\n  Type: %s vs %s", _a_obj.get_type_name(), _b_obj.get_type_name()), msg) \
+      end \
+    end \
+  end
+
+// uvmkit_check_not_equals_uvm - Checks if two UVM objects are not equal using compare()
+// Parameters:
+//   a   - First uvm_object to compare
+//   b   - Second uvm_object to compare
+//   msg - Optional message to append to error output
+`define uvmkit_check_not_equals_uvm(a, b, msg="") \
+  begin \
+    automatic uvm_object _a_obj = a; \
+    automatic uvm_object _b_obj = b; \
+    bit _compare_result; \
+    if (_a_obj == null || _b_obj == null) begin \
+      // If one or both are null, they are different (unless both are null) \
+      if (_a_obj == null && _b_obj == null) begin \
+        `uvmkit_error_msg_fmt("uvmkit_check_not_equals_uvm", "Both objects are null, so they are equal", msg) \
+      end \
+      // else: one is null and one is not, so they are different - pass \
+    end else begin \
+      _compare_result = _a_obj.compare(_b_obj); \
+      if (_compare_result) begin \
+        `uvmkit_error_msg_fmt("uvmkit_check_not_equals_uvm", $sformatf("UVM objects match, but expected them to be different:\n  Type: %s", _a_obj.get_type_name()), msg) \
+      end \
+    end \
+  end
+
+`endif // uvm_error
 
 // TODOs pertaining to uvmkit_check_equals and uvmkit_check_not_equals
 // TODO: if both inputs are x but their sizes differ, then this is not equal. this is correct, but hard to debug. can we add size information to each expression or is this too hard?
