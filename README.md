@@ -297,27 +297,4 @@ runSVUnit -c -Wno-WIDTH -o obj_dir
 
 - **Source Documentation**: Natural Docs style comments in `src/uvmkit_check.sv`
 - **API Reference**: See [Assertion Reference](#assertion-reference) above
-- **Examples**: See [examples/](examples/) directory (if available)
-
-## Contributing
-
-Contributions are welcome! Please ensure:
-
-1. All new assertions include comprehensive documentation
-2. Unit tests are added for new features
-3. Code works across supported simulators
-4. Follow existing naming conventions
-
-## License
-
-[Specify your license here]
-
-## Credits
-
-Inspired by [JUnit Assert](https://junit.org/junit4/javadoc/4.13.2/org/junit/Assert.html) from the Java testing ecosystem.
-
-## Support
-
-- **Issues**: [GitHub Issues](https://github.com/your-repo/uvmkit_check/issues)
-- **Documentation**: See source code comments in Natural Docs format
-- **Examples**: Check the test suite in `tests/` directory
+- **Examples**: See [examples/](examples/) directory
