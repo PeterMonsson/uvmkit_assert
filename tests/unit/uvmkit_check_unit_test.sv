@@ -28,7 +28,14 @@ module uvmkit_check_unit_test;
   bit error_called;
   string last_msg;
   `define uvmkit_error_msg(typ, msg) error_called = 1; last_msg = msg;
+  `define uvm_error
   `include "uvmkit_check.sv"
+  `include "packet.sv"
+
+  //===================================
+  // Test enum type for enum comparisons
+  //===================================
+  typedef enum {RED, GREEN, BLUE, YELLOW} color_e;
 
   //===================================
   // Build
@@ -117,6 +124,8 @@ module uvmkit_check_unit_test;
       `FAIL_UNLESS(error_called)
     `SVTEST_END
 
+    // 2-state simulators convert x and z to 0, making these tests invalid
+    `ifndef VERILATOR
     `SVTEST(false_x_test_1)
       `uvmkit_check_false(1'bx)
       `FAIL_UNLESS(error_called)
@@ -126,6 +135,7 @@ module uvmkit_check_unit_test;
       `uvmkit_check_false(1'bz)
       `FAIL_UNLESS(error_called)
     `SVTEST_END
+    `endif
 
     `SVTEST(equals_basic_test)
       `uvmkit_check_equals(1, 1)
@@ -535,6 +545,296 @@ module uvmkit_check_unit_test;
       error_called = 0;
       `uvmkit_check_not_equals_real(a, b, 0.0001)
       `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_basic_test)
+      color_e c1, c2;
+      c1 = RED;
+      c2 = RED;
+      `uvmkit_check_equals_enum(color_e, c1, c2)
+      `FAIL_IF(error_called)
+      c1 = GREEN;
+      c2 = BLUE;
+      `uvmkit_check_equals_enum(color_e, c1, c2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_with_constants)
+      color_e c1;
+      c1 = YELLOW;
+      `uvmkit_check_equals_enum(color_e, c1, YELLOW)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_equals_enum(color_e, c1, RED)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_enum_with_message)
+      bit ok;
+      color_e c1, c2;
+      c1 = RED;
+      c2 = GREEN;
+      `uvmkit_check_equals_enum(color_e, c1, c2, "Colors should match")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Colors should match");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_basic_test)
+      color_e c1, c2;
+      c1 = RED;
+      c2 = GREEN;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2)
+      `FAIL_IF(error_called)
+      c1 = BLUE;
+      c2 = BLUE;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_with_constants)
+      color_e c1;
+      c1 = YELLOW;
+      `uvmkit_check_not_equals_enum(color_e, c1, RED)
+      `FAIL_IF(error_called)
+      error_called = 0;
+      `uvmkit_check_not_equals_enum(color_e, c1, YELLOW)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_enum_with_message)
+      bit ok;
+      color_e c1, c2;
+      c1 = GREEN;
+      c2 = GREEN;
+      `uvmkit_check_not_equals_enum(color_e, c1, c2, "Colors should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Colors should be different");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(equals_string_basic_test)
+      string s1, s2;
+      s1 = "hello";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "world";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_empty)
+      string s1, s2;
+      s1 = "";
+      s2 = "";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "";
+      s2 = "not empty";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_with_spaces)
+      string s1, s2;
+      s1 = "hello world";
+      s2 = "hello world";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "hello world";
+      s2 = "hello  world";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_case_sensitive)
+      string s1, s2;
+      s1 = "Hello";
+      s2 = "hello";
+      `uvmkit_check_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_string_with_message)
+      bit ok;
+      string s1, s2;
+      s1 = "expected";
+      s2 = "actual";
+      `uvmkit_check_equals_string(s1, s2, "Strings should match")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Strings should match");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_basic_test)
+      string s1, s2;
+      s1 = "hello";
+      s2 = "world";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "same";
+      s2 = "same";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_empty)
+      string s1, s2;
+      s1 = "";
+      s2 = "not empty";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+      s1 = "";
+      s2 = "";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_case_sensitive)
+      string s1, s2;
+      s1 = "Hello";
+      s2 = "hello";
+      `uvmkit_check_not_equals_string(s1, s2)
+      `FAIL_IF(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_string_with_message)
+      bit ok;
+      string s1, s2;
+      s1 = "same";
+      s2 = "same";
+      `uvmkit_check_not_equals_string(s1, s2, "Strings should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Strings should be different");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(equals_uvm_basic_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = new("p2");
+      // Same values should pass
+      p1.addr = 32'h1234;
+      p1.data = 64'hDEADBEEF;
+      p1.id = 4'h5;
+      p2.addr = 32'h1234;
+      p2.data = 64'hDEADBEEF;
+      p2.id = 4'h5;
+      `uvmkit_check_equals_uvm(p1, p2)
+      `FAIL_IF(error_called)
+      // Different values should fail
+      error_called = 0;
+      p2.addr = 32'h5678;
+      `uvmkit_check_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_uvm_null_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = null;
+      `uvmkit_check_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+      error_called = 0;
+      p1 = null;
+      p2 = null;
+      `uvmkit_check_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_uvm_same_object_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p1.addr = 32'h1234;
+      p2 = p1;  // Same object reference
+      `uvmkit_check_equals_uvm(p1, p2)
+      `FAIL_IF(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_uvm_type_mismatch_test)
+      packet p1;
+      uvm_object obj;
+      p1 = new("p1");
+      obj = new("obj");
+      `uvmkit_check_equals_uvm(p1, obj)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(equals_uvm_with_message)
+      bit ok;
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = new("p2");
+      p1.addr = 32'h1234;
+      p2.addr = 32'h5678;
+      `uvmkit_check_equals_uvm(p1, p2, "Packets should match")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Packets should match");
+      `FAIL_UNLESS(ok)
+    `SVTEST_END
+
+    `SVTEST(not_equals_uvm_basic_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = new("p2");
+      // Different values should pass
+      p1.addr = 32'h1234;
+      p2.addr = 32'h5678;
+      `uvmkit_check_not_equals_uvm(p1, p2)
+      `FAIL_IF(error_called)
+      // Same values should fail
+      error_called = 0;
+      p2.addr = 32'h1234;
+      p1.data = 64'hDEAD;
+      p2.data = 64'hDEAD;
+      p1.id = 4'h1;
+      p2.id = 4'h1;
+      `uvmkit_check_not_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_uvm_null_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = null;
+      `uvmkit_check_not_equals_uvm(p1, p2)
+      `FAIL_IF(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_uvm_both_null_test)
+      packet p1, p2;
+      p1 = null;
+      p2 = null;
+      `uvmkit_check_not_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_uvm_same_object_test)
+      packet p1, p2;
+      p1 = new("p1");
+      p1.addr = 32'h1234;
+      p2 = p1;  // Same object reference
+      `uvmkit_check_not_equals_uvm(p1, p2)
+      `FAIL_UNLESS(error_called)
+    `SVTEST_END
+
+    `SVTEST(not_equals_uvm_with_message)
+      bit ok;
+      packet p1, p2;
+      p1 = new("p1");
+      p2 = new("p2");
+      p1.addr = 32'h1234;
+      p1.data = 64'hDEAD;
+      p1.id = 4'h5;
+      p2.addr = 32'h1234;
+      p2.data = 64'hDEAD;
+      p2.id = 4'h5;
+      `uvmkit_check_not_equals_uvm(p1, p2, "Packets should be different")
+      `FAIL_UNLESS(error_called)
+      ok = endswith(last_msg, "Packets should be different");
+      `FAIL_UNLESS(ok)
     `SVTEST_END
 
   `SVUNIT_TESTS_END
