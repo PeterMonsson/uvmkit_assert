@@ -53,23 +53,14 @@
   `endif
 `endif
 
-//------------------------------------------------------------------------------
-// Macro: uvmkit_error_msg
-//
+// Internal: uvmkit_error_msg
 // Reports error messages to the simulation environment. This macro
 // automatically selects between UVM error reporting and SystemVerilog $error
 // based on whether UVM is available.
-//
 // - UVM environments: Uses `uvm_error for integration with UVM reporting
 // - Non-UVM: Uses $error with formatted output
-//
-// Parameters:
-//   typ - Error type identifier (string)
-//   msg - Error message content (string)
-//
 // This macro can be overridden for testing purposes to inject custom error
 // handling or capture error messages for validation.
-//
 `ifndef uvmkit_error_msg
   `ifdef uvm_error
     `define uvmkit_error_msg(typ, msg) `uvm_error(typ, msg)
@@ -78,17 +69,9 @@
   `endif
 `endif
 
-//------------------------------------------------------------------------------
-// Macro: uvmkit_error_msg_fmt (Internal Use Only)
-//
+// Internal: uvmkit_error_msg_fmt (Internal Use Only)
 // Internal formatting macro that combines stacktrace output with error
 // messages and optional additional context. Not intended for direct use.
-//
-// Parameters:
-//   typ   - Error type identifier
-//   msg   - Base error message
-//   extra - Optional additional message to append
-//
 `define uvmkit_error_msg_fmt(typ, msg, extra) \
   `uvmkit_stacktrace \
   if (extra != "") begin \
