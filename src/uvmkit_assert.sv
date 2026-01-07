@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------
-// Title: uvmkit_check - SystemVerilog Assertion Macros
+// Title: uvmkit_assert - SystemVerilog Assertion Macros
 //------------------------------------------------------------------------------
-// File: uvmkit_check.sv
+// File: uvmkit_assert.sv
 //
 // A comprehensive set of assertion macros for SystemVerilog verification.
 // Inspired by JUnit Assert, these macros provide a familiar and powerful way
@@ -14,9 +14,9 @@
 // across multiple simulators including Verilator, Questa, VCS, and Xcelium.
 //
 // Example Usage:
-// | `uvmkit_check_true(enable_signal, "Enable must be high")
-// | `uvmkit_check_equals(expected_data, actual_data, "Data mismatch")
-// | `uvmkit_check_not_null(obj, "Object cannot be null")
+// | `uvmkit_assert_true(enable_signal, "Enable must be high")
+// | `uvmkit_assert_equals(expected_data, actual_data, "Data mismatch")
+// | `uvmkit_assert_not_null(obj, "Object cannot be null")
 //
 // Simulator Compatibility:
 // The library automatically adapts to the target simulator using conditional
@@ -86,7 +86,7 @@
 // Unconditional test failure macro.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_fail
+// Macro: uvmkit_assert_fail
 //
 // Forces a test failure with an optional message. Use this when a condition
 // indicates the test should not continue or when a code path that should be
@@ -99,11 +99,11 @@
 // | case (opcode)
 // |   ADD: process_add();
 // |   SUB: process_sub();
-// |   default: `uvmkit_check_fail("Invalid opcode")
+// |   default: `uvmkit_assert_fail("Invalid opcode")
 // | endcase
 //
-`define uvmkit_check_fail(msg="")  \
-  `uvmkit_error_msg_fmt("uvmkit_check_fail", "called", msg)
+`define uvmkit_assert_fail(msg="")  \
+  `uvmkit_error_msg_fmt("uvmkit_assert_fail", "called", msg)
 
 //------------------------------------------------------------------------------
 // Group: Boolean Assertions
@@ -111,7 +111,7 @@
 // Assertions for validating boolean expressions and conditions.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_true
+// Macro: uvmkit_assert_true
 //
 // Asserts that the given expression evaluates to true (non-zero).
 // The expression is reduced using bitwise OR to handle multi-bit values.
@@ -122,21 +122,21 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_true(data_valid, "Data valid signal must be high")
-// | `uvmkit_check_true(count > 0, "Count must be positive")
-// | `uvmkit_check_true(status[0], "LSB of status must be set")
+// | `uvmkit_assert_true(data_valid, "Data valid signal must be high")
+// | `uvmkit_assert_true(count > 0, "Count must be positive")
+// | `uvmkit_assert_true(status[0], "LSB of status must be set")
 //
-`define uvmkit_check_true(exp, msg="") \
+`define uvmkit_assert_true(exp, msg="") \
   begin \
     automatic logic _exp_result; \
     _exp_result = |(exp); \
     if (_exp_result !== 1'b1) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_true", $sformatf("Expected this expression '%s' to be true, but got 'b%0b", `"exp`", _exp_result), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_true", $sformatf("Expected this expression '%s' to be true, but got 'b%0b", `"exp`", _exp_result), msg) \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_false
+// Macro: uvmkit_assert_false
 //
 // Asserts that the given expression evaluates to false (zero).
 // The expression is reduced using bitwise OR to handle multi-bit values.
@@ -147,16 +147,16 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_false(error_flag, "No errors should be flagged")
-// | `uvmkit_check_false(count == 0, "Count should not be zero")
-// | `uvmkit_check_false(busy, "Module should not be busy")
+// | `uvmkit_assert_false(error_flag, "No errors should be flagged")
+// | `uvmkit_assert_false(count == 0, "Count should not be zero")
+// | `uvmkit_assert_false(busy, "Module should not be busy")
 //
-`define uvmkit_check_false(exp, msg="") \
+`define uvmkit_assert_false(exp, msg="") \
   begin \
     automatic logic _exp_result; \
     _exp_result = |(exp); \
     if (_exp_result !== 1'b0) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", _exp_result), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_false", $sformatf("Expected this expression '%s' to be false, but got 'b%0b", `"exp`", _exp_result), msg) \
     end \
   end
 
@@ -167,7 +167,7 @@
 // Uses case equality (===, !==) to properly handle X and Z values.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_equals
+// Macro: uvmkit_assert_equals
 //
 // Asserts that two values are equal using case equality (===).
 // This checks for exact equality including X and Z states.
@@ -179,21 +179,21 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_equals(expected_data, actual_data, "Data mismatch")
-// | `uvmkit_check_equals(state, IDLE, "State should be IDLE")
-// | `uvmkit_check_equals(addr[7:0], 8'hA5, "Address lower byte incorrect")
+// | `uvmkit_assert_equals(expected_data, actual_data, "Data mismatch")
+// | `uvmkit_assert_equals(state, IDLE, "State should be IDLE")
+// | `uvmkit_assert_equals(addr[7:0], 8'hA5, "Address lower byte incorrect")
 //
-`define uvmkit_check_equals(a, b, msg="") \
+`define uvmkit_assert_equals(a, b, msg="") \
   begin \
     automatic logic _exp_result; \
     _exp_result = (a) === (b); \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), _exp_result), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_assert_equals", $sformatf("Expected '%s', but ('b%0b) === ('b%0b) is 'b%0b", `"(a) === (b)`", (a), (b), _exp_result), msg)  \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_equals
+// Macro: uvmkit_assert_not_equals
 //
 // Asserts that two values are not equal using case inequality (!==).
 // This checks that values differ in at least one bit position.
@@ -205,16 +205,16 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_equals(new_val, old_val, "Value should have changed")
-// | `uvmkit_check_not_equals(id_a, id_b, "IDs must be unique")
-// | `uvmkit_check_not_equals(status, ERROR, "Status should not be ERROR")
+// | `uvmkit_assert_not_equals(new_val, old_val, "Value should have changed")
+// | `uvmkit_assert_not_equals(id_a, id_b, "IDs must be unique")
+// | `uvmkit_assert_not_equals(status, ERROR, "Status should not be ERROR")
 //
-`define uvmkit_check_not_equals(a, b, msg="") \
+`define uvmkit_assert_not_equals(a, b, msg="") \
   begin \
     automatic logic _exp_result; \
     _exp_result = (a) !== (b); \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), _exp_result), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_assert_not_equals", $sformatf("Expected '%s', but ('b%0b) !== ('b%0b) is 'b%0b", `"(a) !== (b)`", (a), (b), _exp_result), msg)  \
     end \
   end
 
@@ -224,7 +224,7 @@
 // Assertions for validating object handle null states.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_null
+// Macro: uvmkit_assert_null
 //
 // Asserts that an object handle is null.
 // Fails if the handle points to a valid object.
@@ -234,16 +234,16 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_null(optional_config, "Config should not be set")
-// | `uvmkit_check_null(deleted_obj, "Object should have been deleted")
+// | `uvmkit_assert_null(optional_config, "Config should not be set")
+// | `uvmkit_assert_null(deleted_obj, "Object should have been deleted")
 //
-`define uvmkit_check_null(obj, msg="") \
+`define uvmkit_assert_null(obj, msg="") \
   if ((obj) != null) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_null", $sformatf("Expected '%s' to be null, but it is not null", `"obj`"), msg)  \
+    `uvmkit_error_msg_fmt("uvmkit_assert_null", $sformatf("Expected '%s' to be null, but it is not null", `"obj`"), msg)  \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_null
+// Macro: uvmkit_assert_not_null
 //
 // Asserts that an object handle is not null.
 // Fails if the handle is null, indicating that an expected object was not
@@ -254,13 +254,13 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_null(driver, "Driver must be created")
-// | `uvmkit_check_not_null(cfg, "Configuration object required")
-// | `uvmkit_check_not_null(get_object(), "Factory must return valid object")
+// | `uvmkit_assert_not_null(driver, "Driver must be created")
+// | `uvmkit_assert_not_null(cfg, "Configuration object required")
+// | `uvmkit_assert_not_null(get_object(), "Factory must return valid object")
 //
-`define uvmkit_check_not_null(obj, msg="") \
+`define uvmkit_assert_not_null(obj, msg="") \
   if ((obj) == null) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_not_null", $sformatf("Expected '%s' to not be null, but it is null", `"obj`"), msg)  \
+    `uvmkit_error_msg_fmt("uvmkit_assert_not_null", $sformatf("Expected '%s' to not be null, but it is null", `"obj`"), msg)  \
   end
 
 //------------------------------------------------------------------------------
@@ -271,7 +271,7 @@
 // their contents are equal.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_same
+// Macro: uvmkit_assert_same
 //
 // Asserts that two object handles refer to the same object instance.
 // This performs handle comparison, not content comparison.
@@ -283,16 +283,16 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_same(cached_obj, retrieved_obj, "Should retrieve cached instance")
-// | `uvmkit_check_same(singleton_a, singleton_b, "Singleton pattern violated")
+// | `uvmkit_assert_same(cached_obj, retrieved_obj, "Should retrieve cached instance")
+// | `uvmkit_assert_same(singleton_a, singleton_b, "Singleton pattern violated")
 //
-`define uvmkit_check_same(a, b, msg="") \
+`define uvmkit_assert_same(a, b, msg="") \
   if ((a) != (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_same", $sformatf("Expected '%s' and '%s' to be the same object, but they are different", `"a`", `"b`"), msg)  \
+    `uvmkit_error_msg_fmt("uvmkit_assert_same", $sformatf("Expected '%s' and '%s' to be the same object, but they are different", `"a`", `"b`"), msg)  \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_same
+// Macro: uvmkit_assert_not_same
 //
 // Asserts that two object handles refer to different object instances.
 // This performs handle comparison, not content comparison.
@@ -304,12 +304,12 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_same(obj_a, obj_b, "Objects should be independent copies")
-// | `uvmkit_check_not_same(cloned, original, "Clone must be a new instance")
+// | `uvmkit_assert_not_same(obj_a, obj_b, "Objects should be independent copies")
+// | `uvmkit_assert_not_same(cloned, original, "Clone must be a new instance")
 //
-`define uvmkit_check_not_same(a, b, msg="") \
+`define uvmkit_assert_not_same(a, b, msg="") \
   if ((a) == (b)) begin  \
-    `uvmkit_error_msg_fmt("uvmkit_check_not_same", $sformatf("Expected '%s' and '%s' to be different objects, but they are the same", `"a`", `"b`"), msg)  \
+    `uvmkit_error_msg_fmt("uvmkit_assert_not_same", $sformatf("Expected '%s' and '%s' to be different objects, but they are the same", `"a`", `"b`"), msg)  \
   end
 
 //------------------------------------------------------------------------------
@@ -320,7 +320,7 @@
 // appropriate. These macros compare values within a specified delta.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_equals_real
+// Macro: uvmkit_assert_equals_real
 //
 // Asserts that two real values are equal within a specified tolerance.
 // The assertion passes if the absolute difference between the values
@@ -333,11 +333,11 @@
 //   msg      - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_equals_real(3.14159, pi_approx, 0.0001, "Pi approximation")
-// | `uvmkit_check_equals_real(expected_voltage, measured, 0.05, "Voltage within 50mV")
-// | `uvmkit_check_equals_real(1.0, result, 1e-6, "Result should be close to 1.0")
+// | `uvmkit_assert_equals_real(3.14159, pi_approx, 0.0001, "Pi approximation")
+// | `uvmkit_assert_equals_real(expected_voltage, measured, 0.05, "Voltage within 50mV")
+// | `uvmkit_assert_equals_real(1.0, result, 1e-6, "Result should be close to 1.0")
 //
-`define uvmkit_check_equals_real(expected, actual, delta, msg="") \
+`define uvmkit_assert_equals_real(expected, actual, delta, msg="") \
   begin \
     real _expected_val; \
     real _actual_val; \
@@ -348,12 +348,12 @@
     _delta_val = (delta); \
     _abs_diff = (_expected_val > _actual_val) ? (_expected_val - _actual_val) : (_actual_val - _expected_val); \
     if (_abs_diff > _delta_val) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_real", $sformatf("Expected '%s' and '%s' to be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_equals_real", $sformatf("Expected '%s' and '%s' to be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_equals_real
+// Macro: uvmkit_assert_not_equals_real
 //
 // Asserts that two real values are not equal within a specified tolerance.
 // The assertion passes if the absolute difference between the values
@@ -366,10 +366,10 @@
 //   msg      - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_equals_real(0.0, signal_level, 0.1, "Signal should be non-zero")
-// | `uvmkit_check_not_equals_real(old_temp, new_temp, 1.0, "Temperature should change")
+// | `uvmkit_assert_not_equals_real(0.0, signal_level, 0.1, "Signal should be non-zero")
+// | `uvmkit_assert_not_equals_real(old_temp, new_temp, 1.0, "Temperature should change")
 //
-`define uvmkit_check_not_equals_real(expected, actual, delta, msg="") \
+`define uvmkit_assert_not_equals_real(expected, actual, delta, msg="") \
   begin \
     real _expected_val; \
     real _actual_val; \
@@ -380,7 +380,7 @@
     _delta_val = (delta); \
     _abs_diff = (_expected_val > _actual_val) ? (_expected_val - _actual_val) : (_actual_val - _expected_val); \
     if (_abs_diff <= _delta_val) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_real", $sformatf("Expected '%s' and '%s' to not be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_not_equals_real", $sformatf("Expected '%s' and '%s' to not be equal within delta %0g, but |%0g - %0g| = %0g", `"expected`", `"actual`", _delta_val, _expected_val, _actual_val, _abs_diff), msg) \
     end \
   end
 
@@ -391,7 +391,7 @@
 // These macros provide clear error messages using enum names.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_equals_enum
+// Macro: uvmkit_assert_equals_enum
 //
 // Asserts that two enum values are equal.
 // Error messages include the enum names for easy debugging.
@@ -405,22 +405,22 @@
 // Example:
 // | typedef enum {IDLE, ACTIVE, ERROR} state_t;
 // | state_t current_state;
-// | `uvmkit_check_equals_enum(state_t, IDLE, current_state, "Should be in IDLE")
-// | `uvmkit_check_equals_enum(opcode_t, ADD, decoded_op, "Opcode mismatch")
+// | `uvmkit_assert_equals_enum(state_t, IDLE, current_state, "Should be in IDLE")
+// | `uvmkit_assert_equals_enum(opcode_t, ADD, decoded_op, "Opcode mismatch")
 //
-`define uvmkit_check_equals_enum(enum_t, expected, actual, msg="") \
+`define uvmkit_assert_equals_enum(enum_t, expected, actual, msg="") \
   begin \
     enum_t _expected; \
     enum_t _actual; \
     _expected = expected; \
     _actual = actual; \
     if (_expected !== _actual) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_enum", $sformatf("Expected '%s' to equal '%s', but %s !== %s", `"expected`", `"actual`", _expected.name(), _actual.name()), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_equals_enum", $sformatf("Expected '%s' to equal '%s', but %s !== %s", `"expected`", `"actual`", _expected.name(), _actual.name()), msg) \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_equals_enum
+// Macro: uvmkit_assert_not_equals_enum
 //
 // Asserts that two enum values are not equal.
 // Error messages include the enum names for easy debugging.
@@ -432,17 +432,17 @@
 //   msg      - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_equals_enum(state_t, ERROR, current_state, "Should not be ERROR")
-// | `uvmkit_check_not_equals_enum(priority_t, old_prio, new_prio, "Priority should change")
+// | `uvmkit_assert_not_equals_enum(state_t, ERROR, current_state, "Should not be ERROR")
+// | `uvmkit_assert_not_equals_enum(priority_t, old_prio, new_prio, "Priority should change")
 //
-`define uvmkit_check_not_equals_enum(enum_t, expected, actual, msg="") \
+`define uvmkit_assert_not_equals_enum(enum_t, expected, actual, msg="") \
   begin \
     enum_t _expected; \
     enum_t _actual; \
     _expected = expected; \
     _actual = actual; \
     if (_expected === _actual) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_enum", $sformatf("Expected '%s' to not equal '%s', but both are %s", `"expected`", `"actual`", _expected.name()), msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_not_equals_enum", $sformatf("Expected '%s' to not equal '%s', but both are %s", `"expected`", `"actual`", _expected.name()), msg) \
     end \
   end
 
@@ -453,7 +453,7 @@
 // These macros work with all simulators including Verilator.
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_equals_string
+// Macro: uvmkit_assert_equals_string
 //
 // Asserts that two strings are equal.
 // The comparison is case-sensitive and checks for exact match.
@@ -465,11 +465,11 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_equals_string("IDLE", state_name, "State name mismatch")
-// | `uvmkit_check_equals_string(expected_msg, received_msg, "Message content wrong")
-// | `uvmkit_check_equals_string(get_name(), "my_component", "Name mismatch")
+// | `uvmkit_assert_equals_string("IDLE", state_name, "State name mismatch")
+// | `uvmkit_assert_equals_string(expected_msg, received_msg, "Message content wrong")
+// | `uvmkit_assert_equals_string(get_name(), "my_component", "Name mismatch")
 //
-`define uvmkit_check_equals_string(a, b, msg="") \
+`define uvmkit_assert_equals_string(a, b, msg="") \
   begin \
     string _a_str; \
     string _b_str; \
@@ -478,12 +478,12 @@
     _b_str = (b); \
     _exp_result = _a_str == _b_str; \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", _a_str, _b_str), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_assert_equals_string", $sformatf("Expected strings to be equal:\n  Expected: \"%s\"\n  Actual:   \"%s\"", _a_str, _b_str), msg)  \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_equals_string
+// Macro: uvmkit_assert_not_equals_string
 //
 // Asserts that two strings are not equal.
 // The comparison is case-sensitive.
@@ -495,10 +495,10 @@
 //   msg - Optional message providing context for the assertion (default: "")
 //
 // Example:
-// | `uvmkit_check_not_equals_string(prev_name, new_name, "Name should have changed")
-// | `uvmkit_check_not_equals_string("", description, "Description cannot be empty")
+// | `uvmkit_assert_not_equals_string(prev_name, new_name, "Name should have changed")
+// | `uvmkit_assert_not_equals_string("", description, "Description cannot be empty")
 //
-`define uvmkit_check_not_equals_string(a, b, msg="") \
+`define uvmkit_assert_not_equals_string(a, b, msg="") \
   begin \
     string _a_str; \
     string _b_str; \
@@ -507,7 +507,7 @@
     _b_str = (b); \
     _exp_result = _a_str != _b_str; \
     if (_exp_result !== 1'b1) begin  \
-      `uvmkit_error_msg_fmt("uvmkit_check_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", _a_str), msg)  \
+      `uvmkit_error_msg_fmt("uvmkit_assert_not_equals_string", $sformatf("Expected strings to be different, but both are:\n  \"%s\"", _a_str), msg)  \
     end \
   end
 
@@ -516,12 +516,12 @@
 //------------------------------------------------------------------------------
 // Assertions for comparing UVM objects using their compare() method.
 // These macros are only available when UVM is defined (by including uvm_macros.svh).
-// This conditional compilation allows uvmkit_check to be used in non-UVM environments.
+// This conditional compilation allows uvmkit_assert to be used in non-UVM environments.
 
 `ifdef uvm_error
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_equals_uvm
+// Macro: uvmkit_assert_equals_uvm
 //
 // Asserts that two UVM objects are equal using their compare() method.
 // This performs a deep comparison of object contents based on the
@@ -537,28 +537,28 @@
 //
 // Example:
 // | my_transaction expected_txn, actual_txn;
-// | `uvmkit_check_equals_uvm(expected_txn, actual_txn, "Transaction mismatch")
+// | `uvmkit_assert_equals_uvm(expected_txn, actual_txn, "Transaction mismatch")
 // |
 // | uvm_reg expected_reg, actual_reg;
-// | `uvmkit_check_equals_uvm(expected_reg, actual_reg, "Register config differs")
+// | `uvmkit_assert_equals_uvm(expected_reg, actual_reg, "Register config differs")
 //
-`define uvmkit_check_equals_uvm(a, b, msg="") \
+`define uvmkit_assert_equals_uvm(a, b, msg="") \
   begin \
     automatic uvm_object _a_obj = a; \
     automatic uvm_object _b_obj = b; \
     bit _compare_result; \
     if (_a_obj == null || _b_obj == null) begin \
-      `uvmkit_error_msg_fmt("uvmkit_check_equals_uvm", "Cannot compare null objects", msg) \
+      `uvmkit_error_msg_fmt("uvmkit_assert_equals_uvm", "Cannot compare null objects", msg) \
     end else begin \
       _compare_result = _a_obj.compare(_b_obj); \
       if (!_compare_result) begin \
-        `uvmkit_error_msg_fmt("uvmkit_check_equals_uvm", $sformatf("UVM objects do not match:\n  Type: %s vs %s", _a_obj.get_type_name(), _b_obj.get_type_name()), msg) \
+        `uvmkit_error_msg_fmt("uvmkit_assert_equals_uvm", $sformatf("UVM objects do not match:\n  Type: %s vs %s", _a_obj.get_type_name(), _b_obj.get_type_name()), msg) \
       end \
     end \
   end
 
 //------------------------------------------------------------------------------
-// Macro: uvmkit_check_not_equals_uvm
+// Macro: uvmkit_assert_not_equals_uvm
 //
 // Asserts that two UVM objects are not equal using their compare() method.
 // This performs a deep comparison of object contents based on the
@@ -574,12 +574,12 @@
 //
 // Example:
 // | my_transaction prev_txn, new_txn;
-// | `uvmkit_check_not_equals_uvm(prev_txn, new_txn, "Transactions should differ")
+// | `uvmkit_assert_not_equals_uvm(prev_txn, new_txn, "Transactions should differ")
 // |
 // | uvm_sequence_item item_a, item_b;
-// | `uvmkit_check_not_equals_uvm(item_a, item_b, "Items must be unique")
+// | `uvmkit_assert_not_equals_uvm(item_a, item_b, "Items must be unique")
 //
-`define uvmkit_check_not_equals_uvm(a, b, msg="") \
+`define uvmkit_assert_not_equals_uvm(a, b, msg="") \
   begin \
     automatic uvm_object _a_obj = a; \
     automatic uvm_object _b_obj = b; \
@@ -587,13 +587,13 @@
     if (_a_obj == null || _b_obj == null) begin \
       // If one or both are null, they are different (unless both are null) \
       if (_a_obj == null && _b_obj == null) begin \
-        `uvmkit_error_msg_fmt("uvmkit_check_not_equals_uvm", "Both objects are null, so they are equal", msg) \
+        `uvmkit_error_msg_fmt("uvmkit_assert_not_equals_uvm", "Both objects are null, so they are equal", msg) \
       end \
       // else: one is null and one is not, so they are different - pass \
     end else begin \
       _compare_result = _a_obj.compare(_b_obj); \
       if (_compare_result) begin \
-        `uvmkit_error_msg_fmt("uvmkit_check_not_equals_uvm", $sformatf("UVM objects match, but expected them to be different:\n  Type: %s", _a_obj.get_type_name()), msg) \
+        `uvmkit_error_msg_fmt("uvmkit_assert_not_equals_uvm", $sformatf("UVM objects match, but expected them to be different:\n  Type: %s", _a_obj.get_type_name()), msg) \
       end \
     end \
   end
@@ -603,7 +603,7 @@
 //------------------------------------------------------------------------------
 // Notes and Future Enhancements
 //------------------------------------------------------------------------------
-// TODOs pertaining to uvmkit_check_equals and uvmkit_check_not_equals:
+// TODOs pertaining to uvmkit_assert_equals and uvmkit_assert_not_equals:
 // - If both inputs are X but their sizes differ, they are not equal. This is
 //   correct, but hard to debug. Consider adding size information to error messages.
 // - Consider adding format options (decimal, hex, binary) for expression output.

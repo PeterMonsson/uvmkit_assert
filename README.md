@@ -1,8 +1,8 @@
-# uvmkit_check
+# uvmkit_assert
 
 **A comprehensive set of assertion macros for SystemVerilog verification**, inspired by [JUnit Assert](https://junit.org/junit4/javadoc/4.13.2/org/junit/Assert.html).
 
-uvmkit_check provides a familiar and powerful way to validate test conditions in both UVM and non-UVM environments. Only failed assertions produce output, keeping simulation logs clean and focused on actual failures.
+uvmkit_assert provides a familiar and powerful way to validate test conditions in both UVM and non-UVM environments. Only failed assertions produce output, keeping simulation logs clean and focused on actual failures.
 
 ## Features
 
@@ -21,7 +21,7 @@ uvmkit_check provides a familiar and powerful way to validate test conditions in
 
 ```systemverilog
 // Include the library
-`include "uvmkit_check.sv"
+`include "uvmkit_assert.sv"
 
 module my_test;
   initial begin
@@ -30,18 +30,18 @@ module my_test;
     string name = "my_component";
 
     // Boolean assertions
-    `uvmkit_check_true(ready, "Ready signal must be high")
-    `uvmkit_check_false(error, "No errors should occur")
+    `uvmkit_assert_true(ready, "Ready signal must be high")
+    `uvmkit_assert_false(error, "No errors should occur")
 
     // Equality assertions
-    `uvmkit_check_equals(data, 8'hA5, "Data mismatch")
-    `uvmkit_check_not_equals(count, 0, "Count should be non-zero")
+    `uvmkit_assert_equals(data, 8'hA5, "Data mismatch")
+    `uvmkit_assert_not_equals(count, 0, "Count should be non-zero")
 
     // String assertions
-    `uvmkit_check_equals_string(name, "my_component", "Name mismatch")
+    `uvmkit_assert_equals_string(name, "my_component", "Name mismatch")
 
     // Null checks
-    `uvmkit_check_not_null(my_object, "Object must exist")
+    `uvmkit_assert_not_null(my_object, "Object must exist")
   end
 endmodule
 ```
@@ -51,7 +51,7 @@ endmodule
 ```systemverilog
 `include "uvm_macros.svh"
 import uvm_pkg::*;
-`include "uvmkit_check.sv"
+`include "uvmkit_assert.sv"
 
 class my_test extends uvm_test;
   `uvm_component_utils(my_test)
@@ -60,20 +60,20 @@ class my_test extends uvm_test;
     my_transaction expected, actual;
 
     // UVM object comparison using compare()
-    `uvmkit_check_equals_uvm(expected, actual, "Transaction mismatch")
+    `uvmkit_assert_equals_uvm(expected, actual, "Transaction mismatch")
 
     // All other assertions work the same
-    `uvmkit_check_equals(actual.addr, 32'h1000, "Address incorrect")
+    `uvmkit_assert_equals(actual.addr, 32'h1000, "Address incorrect")
   endfunction
 endclass
 ```
 
 ## Installation
 
-1. Copy `src/uvmkit_check.sv` to your project
+1. Copy `src/uvmkit_assert.sv` to your project
 2. Include it in your testbench:
    ```systemverilog
-   `include "uvmkit_check.sv"
+   `include "uvmkit_assert.sv"
    ```
 
 That's it! The library is header-only (macro-based) with no additional dependencies.
@@ -84,63 +84,63 @@ That's it! The library is header-only (macro-based) with no additional dependenc
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_fail(msg)` | Forces unconditional test failure |
+| `uvmkit_assert_fail(msg)` | Forces unconditional test failure |
 
 ### Boolean Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_true(exp, msg)` | Asserts expression evaluates to true (non-zero) |
-| `uvmkit_check_false(exp, msg)` | Asserts expression evaluates to false (zero) |
+| `uvmkit_assert_true(exp, msg)` | Asserts expression evaluates to true (non-zero) |
+| `uvmkit_assert_false(exp, msg)` | Asserts expression evaluates to false (zero) |
 
 ### Equality Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_equals(a, b, msg)` | Asserts two values are equal using case equality (===) |
-| `uvmkit_check_not_equals(a, b, msg)` | Asserts two values are not equal using case inequality (!==) |
+| `uvmkit_assert_equals(a, b, msg)` | Asserts two values are equal using case equality (===) |
+| `uvmkit_assert_not_equals(a, b, msg)` | Asserts two values are not equal using case inequality (!==) |
 
 ### Null Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_null(obj, msg)` | Asserts object handle is null |
-| `uvmkit_check_not_null(obj, msg)` | Asserts object handle is not null |
+| `uvmkit_assert_null(obj, msg)` | Asserts object handle is null |
+| `uvmkit_assert_not_null(obj, msg)` | Asserts object handle is not null |
 
 ### Identity Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_same(a, b, msg)` | Asserts two handles refer to the same object instance |
-| `uvmkit_check_not_same(a, b, msg)` | Asserts two handles refer to different object instances |
+| `uvmkit_assert_same(a, b, msg)` | Asserts two handles refer to the same object instance |
+| `uvmkit_assert_not_same(a, b, msg)` | Asserts two handles refer to different object instances |
 
 ### Real Number Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_equals_real(expected, actual, delta, msg)` | Asserts real values are equal within tolerance |
-| `uvmkit_check_not_equals_real(expected, actual, delta, msg)` | Asserts real values differ by more than tolerance |
+| `uvmkit_assert_equals_real(expected, actual, delta, msg)` | Asserts real values are equal within tolerance |
+| `uvmkit_assert_not_equals_real(expected, actual, delta, msg)` | Asserts real values differ by more than tolerance |
 
 ### Enum Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_equals_enum(enum_t, expected, actual, msg)` | Asserts enum values are equal |
-| `uvmkit_check_not_equals_enum(enum_t, expected, actual, msg)` | Asserts enum values are not equal |
+| `uvmkit_assert_equals_enum(enum_t, expected, actual, msg)` | Asserts enum values are equal |
+| `uvmkit_assert_not_equals_enum(enum_t, expected, actual, msg)` | Asserts enum values are not equal |
 
 ### String Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_equals_string(a, b, msg)` | Asserts strings are equal (case-sensitive) |
-| `uvmkit_check_not_equals_string(a, b, msg)` | Asserts strings are not equal |
+| `uvmkit_assert_equals_string(a, b, msg)` | Asserts strings are equal (case-sensitive) |
+| `uvmkit_assert_not_equals_string(a, b, msg)` | Asserts strings are not equal |
 
 ### UVM Object Assertions
 
 | Macro | Description |
 |-------|-------------|
-| `uvmkit_check_equals_uvm(a, b, msg)` | Asserts UVM objects are equal using compare() |
-| `uvmkit_check_not_equals_uvm(a, b, msg)` | Asserts UVM objects are not equal using compare() |
+| `uvmkit_assert_equals_uvm(a, b, msg)` | Asserts UVM objects are equal using compare() |
+| `uvmkit_assert_not_equals_uvm(a, b, msg)` | Asserts UVM objects are not equal using compare() |
 
 *Note: UVM assertions only available when UVM is included*
 
@@ -152,9 +152,9 @@ That's it! The library is header-only (macro-based) with no additional dependenc
 bit enable = 1'b1;
 bit [3:0] status = 4'b0000;
 
-`uvmkit_check_true(enable, "Enable must be high")
-`uvmkit_check_true(count > 0, "Count must be positive")
-`uvmkit_check_false(status[0], "Error bit must be clear")
+`uvmkit_assert_true(enable, "Enable must be high")
+`uvmkit_assert_true(count > 0, "Count must be positive")
+`uvmkit_assert_false(status[0], "Error bit must be clear")
 ```
 
 ### Equality with X/Z Handling
@@ -164,7 +164,7 @@ bit [3:0] status = 4'b0000;
 logic [7:0] data = 8'bxxxx_1010;
 logic [7:0] expected = 8'bxxxx_1010;
 
-`uvmkit_check_equals(data, expected, "Match including X states")
+`uvmkit_assert_equals(data, expected, "Match including X states")
 ```
 
 ### Real Number Comparisons
@@ -175,7 +175,7 @@ real target = 3.300;
 real tolerance = 0.05;
 
 // Passes: |3.301 - 3.300| = 0.001 < 0.05
-`uvmkit_check_equals_real(target, voltage, tolerance, "Voltage in range")
+`uvmkit_assert_equals_real(target, voltage, tolerance, "Voltage in range")
 ```
 
 ### Enum Comparisons
@@ -184,7 +184,7 @@ real tolerance = 0.05;
 typedef enum {IDLE, ACTIVE, ERROR} state_t;
 state_t current_state = IDLE;
 
-`uvmkit_check_equals_enum(state_t, IDLE, current_state, "Should be IDLE")
+`uvmkit_assert_equals_enum(state_t, IDLE, current_state, "Should be IDLE")
 // Error output includes enum names: "Expected IDLE but got ACTIVE"
 ```
 
@@ -196,8 +196,8 @@ obj_a = new();
 obj_b = obj_a;  // Same object
 obj_c = new();  // Different object
 
-`uvmkit_check_same(obj_a, obj_b, "Should reference same object")     // PASS
-`uvmkit_check_not_same(obj_a, obj_c, "Should be different objects")  // PASS
+`uvmkit_assert_same(obj_a, obj_b, "Should reference same object")     // PASS
+`uvmkit_assert_not_same(obj_a, obj_c, "Should be different objects")  // PASS
 ```
 
 ## Simulator Compatibility
@@ -217,9 +217,9 @@ obj_c = new();  // Different object
 For simulators with different stacktrace commands:
 
 ```systemverilog
-// Before including uvmkit_check.sv
+// Before including uvmkit_assert.sv
 `define uvmkit_stacktrace $callstack();
-`include "uvmkit_check.sv"
+`include "uvmkit_assert.sv"
 ```
 
 ### Error Reporting
@@ -233,18 +233,18 @@ The library automatically detects UVM and uses the appropriate error mechanism:
 
 If you're familiar with JUnit, here's the mapping:
 
-| JUnit Assert | uvmkit_check | Notes |
+| JUnit Assert | uvmkit_assert | Notes |
 |--------------|--------------|-------|
-| `fail()` | `uvmkit_check_fail()` | Unconditional failure |
-| `assertTrue()` | `uvmkit_check_true()` | Boolean validation |
-| `assertFalse()` | `uvmkit_check_false()` | Boolean validation |
-| `assertEquals()` | `uvmkit_check_equals()` | Case equality (===) |
-| `assertNotEquals()` | `uvmkit_check_not_equals()` | Case inequality (!==) |
-| `assertNull()` | `uvmkit_check_null()` | Null check |
-| `assertNotNull()` | `uvmkit_check_not_null()` | Not null check |
-| `assertSame()` | `uvmkit_check_same()` | Reference equality |
-| `assertNotSame()` | `uvmkit_check_not_same()` | Reference inequality |
-| `assertEquals(double, delta)` | `uvmkit_check_equals_real()` | Floating-point with tolerance |
+| `fail()` | `uvmkit_assert_fail()` | Unconditional failure |
+| `assertTrue()` | `uvmkit_assert_true()` | Boolean validation |
+| `assertFalse()` | `uvmkit_assert_false()` | Boolean validation |
+| `assertEquals()` | `uvmkit_assert_equals()` | Case equality (===) |
+| `assertNotEquals()` | `uvmkit_assert_not_equals()` | Case inequality (!==) |
+| `assertNull()` | `uvmkit_assert_null()` | Null check |
+| `assertNotNull()` | `uvmkit_assert_not_null()` | Not null check |
+| `assertSame()` | `uvmkit_assert_same()` | Reference equality |
+| `assertNotSame()` | `uvmkit_assert_not_same()` | Reference inequality |
+| `assertEquals(double, delta)` | `uvmkit_assert_equals_real()` | Floating-point with tolerance |
 
 ## Advanced Usage
 
@@ -254,13 +254,13 @@ The `msg` parameter is always optional but recommended:
 
 ```systemverilog
 // Less helpful - just shows what failed
-`uvmkit_check_equals(data, expected)
+`uvmkit_assert_equals(data, expected)
 
 // More helpful - provides context
-`uvmkit_check_equals(data, expected, "AXI read data mismatch at address 0x1000")
+`uvmkit_assert_equals(data, expected, "AXI read data mismatch at address 0x1000")
 
 // Dynamic messages
-`uvmkit_check_true(valid, $sformatf("Cycle %0d: valid must be high", cycle))
+`uvmkit_assert_true(valid, $sformatf("Cycle %0d: valid must be high", cycle))
 ```
 
 ## Development
@@ -280,6 +280,6 @@ runSVUnit -c -Wno-WIDTH -o obj_dir
 
 ## Documentation
 
-- **Source Documentation**: Natural Docs style comments in `src/uvmkit_check.sv`
+- **Source Documentation**: Natural Docs style comments in `src/uvmkit_assert.sv`
 - **API Reference**: See [Assertion Reference](#assertion-reference) above
 - **Examples**: See [examples/](examples/) directory
