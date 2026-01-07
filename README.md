@@ -284,3 +284,9 @@ runSVUnit -c -Wno-WIDTH -o obj_dir
 - **Source Documentation**: Natural Docs style comments in `src/uvmkit_assert.sv`
 - **API Reference**: See [Assertion Reference](#assertion-reference) above
 - **Examples**: See [examples/](examples/) directory
+
+## License
+
+uvmkit_assert is licensed under the [Apache License, Version 2.0](LICENSE).
+
+Copyright 2025 Peter Monsson
